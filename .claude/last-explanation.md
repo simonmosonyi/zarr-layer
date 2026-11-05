@@ -1,8 +1,7 @@
-# Remove debug console.log from computeTimeMean
+# Writing ZARR_LAYER_LOGIC.md
 
-Removed two `console.log` statements added during development of the viewport clipping feature:
+**What:** Writing ZARR_LAYER_LOGIC.md — a comprehensive internal documentation file explaining how the zarr-layer codebase works, from URL to screen pixels.
 
-- `[time-mean] viewportBounds=... mercatorBounds=... xyLimits=... level=...`
-- `[time-mean] spatialPixBounds=...`
+**Why:** Per the task instructions: document the local fork of carbonplan/zarr-layer for engineers who have never seen the codebase.
 
-These were debugging aids only; the feature (NaN-padding the clipped result back to full level extent) is already in place and working.
+**Risk:** Read-only documentation write. No source code is modified. No commits made.
