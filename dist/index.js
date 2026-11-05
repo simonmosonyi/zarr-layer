@@ -8035,7 +8035,12 @@ var UntiledMode = class {
         this.crs,
         this.latIsAscending,
         this.proj4def ?? null,
-        this.xyLimits ? [this.xyLimits.xMin, this.xyLimits.yMin, this.xyLimits.xMax, this.xyLimits.yMax] : null
+        this.xyLimits ? [
+          this.xyLimits.xMin,
+          this.xyLimits.yMin,
+          this.xyLimits.xMax,
+          this.xyLimits.yMax
+        ] : null
       );
     }
     const { sliceArgs } = await this.buildSliceArgsForSelector(
@@ -8070,7 +8075,9 @@ var UntiledMode = class {
     }, 1);
     if (estimatedElements > 1e8) {
       throw new Error(
-        `Time mean requires too many data points (${(estimatedElements / 1e6).toFixed(0)}M). Narrow the date range or enable "Limit to viewport" to reduce the area.`
+        `Time mean requires too many data points (${(estimatedElements / 1e6).toFixed(
+          0
+        )}M). Narrow the date range or enable "Limit to viewport" to reduce the area.`
       );
     }
     const getOpts = options?.signal ? { signal: options.signal } : void 0;
