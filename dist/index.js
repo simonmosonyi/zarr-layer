@@ -7831,7 +7831,7 @@ var UntiledMode = class {
     if (!this.mercatorBounds || !activeLevel) return empty();
     const coarsestIdx = this.levels.length > 0 ? this.levels.length - 1 : activeLevel.index;
     const coarsestLevelInfo = this.levels[coarsestIdx];
-    const tsBaseArray = coarsestLevelInfo && coarsestIdx !== activeLevel.index ? await this.zarrStore.getLevelArray(coarsestLevelInfo.asset) : activeLevel.zarrArray;
+    const tsBaseArray = options?.arrayOverride ?? (coarsestLevelInfo && coarsestIdx !== activeLevel.index ? await this.zarrStore.getLevelArray(coarsestLevelInfo.asset) : activeLevel.zarrArray);
     let tsWidth = activeLevel.width;
     let tsHeight = activeLevel.height;
     if (coarsestLevelInfo && coarsestIdx !== activeLevel.index) {
