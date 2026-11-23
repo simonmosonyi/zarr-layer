@@ -95,7 +95,7 @@ VERIFIED: `/tmp/healpix-venv/bin/python scripts/healpix/make_test_data.py` and `
 
 Field: `tas = 20*cos(lat) + 5*sin(3*lon)*cos(lat)^2 + 2*t`.
 
-Conversion overhead: DS pyramid is 15% larger than dense pyramid (sparse index arrays add overhead; compression cannot recover it). For 240-band timeseries the DS conversion produces an unusable 55 MB × 80 ≈ 4.4 GB store (INFERRED from linear scaling; not attempted).
+Conversion overhead: DS pyramid is 15% larger than dense pyramid (sparse index arrays add overhead; compression cannot recover it). For T=240 bands the DS conversion of a full pyramid would produce approximately 4.4 GB (3 time steps = 55 MB, scaling linearly to 240; INFERRED, not attempted). The dense T=240 single-order store is ~3.8 GB at the same scale — both formats produce large stores for long timeseries.
 
 ---
 
@@ -121,7 +121,7 @@ VERIFIED (`npm view`):
 | `@developmentseed/deck.gl-healpix-zarr` | 0.3.1 | MIT | same (no `shadertools`) |
 | `@deck.gl/mapbox` (MapLibre bridge) | 9.4.1 | MIT | separate package needed |
 
-**Peer dep conflict:** npm resolves `@deck.gl/core 9.3.12` but devSeed packages want `~9.3.1`. Install requires `--legacy-peer-deps`. In practice the patch version difference is harmless, but it means these packages are **not tested against 9.3.12**. VERIFIED: install succeeded with `--legacy-peer-deps`; `healpix-ts` warns about Node.js <16 (irrelevant if running modern Node).
+**Peer dep conflict:** `@developmentseed/deck.gl-healpix` pins `@luma.gl/core: "9.3.3"` (exact, no range). `@deck.gl/core 9.3.12` pulls `@luma.gl/core ~9.3.5` (>=9.3.5 <9.4.0). npm refuses to satisfy both: 9.3.3 < 9.3.5. VERIFIED: install without `--legacy-peer-deps` fails with `Could not resolve dependency: peer @luma.gl/core@"9.3.3" from @developmentseed/deck.gl-healpix@0.3.1`. Install succeeds only with `--legacy-peer-deps`, meaning the installed `@luma.gl/core` is a newer 9.3.x that devSeed was not built or tested against. Note: `@deck.gl/core ~9.3.1` itself IS semver-compatible with 9.3.12 (>=9.3.1 <9.4.0); that version range is not the conflict. VERIFIED: install succeeded with `--legacy-peer-deps`; `healpix-ts` warns about Node.js <16 (irrelevant if running modern Node).
 
 **Bundle sizes** (uncompressed source):
 
@@ -142,8 +142,8 @@ These packages are peer-dep-only distributions. The actual addition to an app bu
 **How it works:** `HealpixZarrTileLayer` reads `ds_pyramid.zarr` (Zarr v3). It reads root metadata to get available nsides; selects `nside = 2^round(zoom + nsideOffset)` (default `nsideOffset=5`); per tile fetches `parent_offsets[p:p+2]` then `cell_id` and each `bands/<name>` over that row range.
 
 VERIFIED from `src/zarr/zarr-pyramid.ts`:
-- Zarr v3 only (`zarr.open.v3`); our test data is Zarr v2 — **incompatible without regenerating the DS pyramid as v3**. VERIFIED: our `convert_to_ds_pyramid.py` wrote Zarr v2.
-- Bands are static named arrays. Time dimension: **not supported natively**. For T=240 we would need 240 band arrays (`t0`..`t239`). Loading all bands per tile: 4096 cells × 240 bands × 4 bytes = 3.9 MB per tile per request. At 100 visible tiles = 390 MB. This is impractical for time scrubbing.
+- Zarr v3 only (`zarr.open.v3`); our `convert_to_ds_pyramid.py` wrote Zarr v2 — **our bug, not the format's**. The DS pyramid must be regenerated as Zarr v3 using zarrita (Python zarr v3 API) before route (i) can be tested. VERIFIED: our test data is Zarr v2 and is incompatible.
+- Bands are static named arrays. Time dimension: **not supported natively**. For T=240 we would need 240 band arrays (`t0`..`t239`). Per tile, one displayed band costs 4096 cells × 4 bytes = **~16 KB** (not 3.9 MB). The 3.9 MB figure applies only if all 240 bands are fetched simultaneously per tile (4096 × 240 × 4 bytes), which is not required. In practice only the current time-step band is fetched (~16 KB/tile per step), but scrubbing requires naming a different band per step and invalidating the tile cache on every change — an awkward fit for a time-scrubbing UI.
 - Conversion step needed: `convert_to_ds_pyramid.py` already takes ~seconds for 7 orders with 3 time steps. For T=240 bands and all orders this scales to minutes.
 
 **Props used:** `url`, `bands` (string array naming bands to display), `nsideOffset`, `rescaleMin`, `rescaleMax`, `colorMap` (256×4 Uint8Array), `filterMin`, `filterMax`, `shaderModules`, `onMetadata`.
@@ -242,7 +242,15 @@ VERIFIED (cloned `https://github.com/d70-t/gridlook` → `/tmp/gridlook-d70` and
 2. `metadata.dggs.name === "healpix"` — zarr-conventions DGGS object on group
 3. Fallback: infer from `ncells = 12 * nside^2` (derive nside, compute `level = log2(nside)`)
 
-**Level selection** (`src/ui/grids/Healpix.vue`): Level is selected via a UI slider or external control — it is **NOT zoom-driven**. GridLook loads all 12 faces at the selected level on demand; there is no viewport-based tile culling. This is acceptable for a globe viewer where all data is always visible, but is too coarse for a MapLibre layer that must react to zoom.
+**Level selection — updated:** PR #235 (`cda2ee8`) "zoom-driven level selection and view-based loading" was **MERGED** into `GRID4EARTH/gridlook`. GridLook NOW has both zoom-driven level selection and viewport-based chunk culling. VERIFIED (read `/tmp/gridlook-d70-full/`):
+
+- **Level selection** (`src/lib/data/levels.ts`, `src/composables/useLevelSelection.ts`): `selectLevel()` picks order by `metersPerPixel` from the camera. Hysteresis of `DEFAULT_HYSTERESIS_ORDERS = 0.35` prevents flip-flopping when hovering near a level boundary. `DEFAULT_MAX_LEVEL_CELLS = 12·4^10` caps the auto-selected level; `DEFAULT_MAX_VIEW_CELLS = 12·4^8` caps view-loaded levels.
+
+- **View-based chunk culling** (`src/lib/grids/healpixWindow.ts`, `sortedCells.ts`): `healpixViewBlocks()` calls `footprintBlocks()` which samples the viewport bounding box with ~4 samples per block side (via `lonLatToHealpix()`), yielding visible block ids at the selected order. Blocks are sorted nearest-first from camera center. `HEALPIX_BLOCK_DEPTH = 6` means blocks are chunks at order `level − 6` (matching our pyramid.zarr chunk size of `4^6 = 4096` cells). The cell budget shrinks automatically when the view contains more blocks than `maxBlocks`.
+
+- **Pitfalls:** Hysteresis means the displayed level may be one step coarser than the camera zoom suggests, until zoom moves past the threshold. Budget capping means distant or small tiles may not render at all during pan. The sampling approach (not exact intersection) can miss narrow tiles near corners.
+
+The level-selection and view-based patterns from GridLook are the reference for HealpixMode Phase 5. The earlier evaluation note that GridLook lacked zoom-driven selection is superseded by the merged PR.
 
 **Mesh building** (`src/lib/grids/healpixCalculations.ts`, `healpix.worker.ts`):
 - One mesh per face (12 total), 65×65 vertices computed in a Web Worker.
@@ -330,13 +338,13 @@ Our `pyramid.zarr` test data uses a hybrid of Styles 1 and 2 (CF `crs` variable 
 
 ### Why deck.gl routes are problematic
 
-1. **Time dimension:** The DS pyramid format has no time axis — only static named bands. Route (i) cannot do 240-step scrubbing. Routes (ii) and (iii) can manage time, but require writing the entire data loading path ourselves (negating the benefit of using the devSeed packages for data loading).
+1. **Integration surface is wide:** The devSeed colormap is a 256-entry RGBA `Uint8Array` LUT; zarr-layer uses a hex/RGB array. The explorer's `onLoadingStateChange`, `clim`, `opacity`, `setColormap`, and `selector` interfaces all need adapters. CF `scale_factor`/`add_offset` and fill-value handling are absent in devSeed layers and must be reimplemented on top. The benefit of using a ready-made layer disappears once every seam requires a custom adapter.
 
-2. **New dependency size:** deck.gl is not in the explorer. Adding `@deck.gl/core` + `@deck.gl/layers` + `@deck.gl/geo-layers` + `@deck.gl/mapbox` + `@luma.gl/*` adds a substantial bundle even with tree-shaking. The peer dep version lag (devSeed packages want `~9.3.1`, npm pulls `9.3.12`) means the combination is untested upstream.
+2. **Globe support unconfirmed (routes (ii)/(iii)):** `HealpixCellsLayer` and `HealpixTileLayer` use deck.gl's default `LNGLAT` coordinate system. Whether they render correctly on a MapLibre globe (3D sphere via `MapboxOverlay`) is UNVERIFIED. The zarr-layer globe path (`VERTEX_WGS84_TO_ECEF` + `PROJECT_MAPLIBRE_ECEF`) is VERIFIED to handle poles and the antimeridian for WGS84 vertex meshes (used by EQUI7GRID data today).
 
-3. **API mismatch:** The devSeed colormap is a 256-entry RGBA `Uint8Array` LUT, not the hex/RGB array that zarr-layer accepts. The explorer's selector, loading state callback, `clim`, `opacity`, and `setColormap` interfaces would all need adapters — the integration surface is wide.
+3. **Dependency conflict:** deck.gl is not in the explorer. Adding `@deck.gl/core` + `@deck.gl/layers` + `@deck.gl/geo-layers` + `@deck.gl/mapbox` + `@luma.gl/*` adds a substantial bundle. The peer dep conflict — devSeed pins `@luma.gl/core 9.3.3` exact while `@deck.gl/core 9.3.12` pulls `~9.3.5` — requires `--legacy-peer-deps` and results in a mismatched luma.gl installation. VERIFIED.
 
-4. **Globe:** No confirmed globe support for `HealpixCellsLayer`. The zarr-layer globe path (`VERTEX_WGS84_TO_ECEF` + `PROJECT_MAPLIBRE_ECEF`) is VERIFIED to handle the poles and antimeridian for WGS84 vertex meshes (used by EQUI7GRID data today). The devSeed layers use deck.gl's standard `LNGLAT` coordinate system; globe with MapLibre via `MapboxOverlay` is INFERRED to work in flat mode only.
+4. **Time dimension:** Route (i) cannot do 240-step scrubbing at all — the DS format has no time axis, only static named bands. Routes (ii) and (iii) can manage time, but require writing the entire data loading path ourselves (negating the benefit of using the devSeed packages for data loading). Route (ii) time scrubbing is feasible (~3–5 days); this is not a primary failure reason for route (ii).
 
 5. **Click queries and time series:** Routes (i)–(iii) would need `queryTimeSeries` reimplemented from scratch. Route (c) reuses the existing pattern.
 
@@ -352,7 +360,7 @@ Our `pyramid.zarr` test data uses a hybrid of Styles 1 and 2 (CF `crs` variable 
 
 5. **No new npm dependencies:** Our math is pure TypeScript, 24/24 tests verified against healpy.
 
-6. **Effort:** Realistically 2–3 weeks for Phase 4+5 (detection, rendering at fixed level, then view-based selection). Phase 6 (queries) adds 1 week. This is LESS than route (ii)'s 3–5 days of glue code plus the hidden costs of deck.gl integration across the explorer, loading state, globe, and query reimplementation.
+6. **Effort:** Realistically ~3–4 weeks for Phase 4+5+6 (detection, rendering at fixed level, view-based selection, queries). Route (ii) can be wired with zarrita in ~3–5 days. Native HealpixMode is NOT the lower-effort option — it is the higher-quality option. The argument for route (c) is integration: zarr-layer's globe ECEF path, loading state, colormap, fill-value, scale/offset, and query interfaces all work out of the box. Replicating them on top of deck.gl requires adapters at every seam, and globe support remains uncertain.
 
 ---
 

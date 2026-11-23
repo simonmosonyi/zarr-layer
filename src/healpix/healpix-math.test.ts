@@ -8,6 +8,7 @@ import {
   ang2pixNest,
   pix2angNest,
   blockCornerAngNest,
+  unwrapLonAround,
 } from './healpix-math'
 
 // ---------------------------------------------------------------------------
@@ -293,6 +294,146 @@ describe('pix2angNest golden', () => {
       }
     }
     expect(mismatches).toBe(0)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Golden tests: blockCornerAngNest corners
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Unit tests: spread / compact — negative and large inputs
+// ---------------------------------------------------------------------------
+
+describe('spread / compact robustness', () => {
+  it('spread does not hang on negative input (returns in finite time)', () => {
+    // Previously `while(v >> i)` looped forever for negative v.
+    // Fixed by looping exactly 13 bits.
+    expect(() => spread(-1)).not.toThrow()
+    expect(() => spread(-8192)).not.toThrow()
+  })
+
+  it('compact does not hang on negative input', () => {
+    expect(() => compact(-1)).not.toThrow()
+    expect(() => compact(-8192)).not.toThrow()
+  })
+
+  it('spread(0) is 0 regardless of fixed-loop change', () => {
+    expect(spread(0)).toBe(0)
+  })
+
+  it('spread/compact round-trip for max order-13 coordinate (8191)', () => {
+    // nside-1 at order 13 is 8191 = 0b1111111111111 (13 bits)
+    const v = 8191
+    expect(compact(spread(v))).toBe(v)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Unit tests: ang2pixNest — NaN / Infinity guards
+// ---------------------------------------------------------------------------
+
+describe('ang2pixNest NaN/Infinity guards', () => {
+  it('throws for NaN lon', () => {
+    expect(() => ang2pixNest(4, NaN, 0)).toThrow()
+  })
+
+  it('throws for NaN lat', () => {
+    expect(() => ang2pixNest(4, 0, NaN)).toThrow()
+  })
+
+  it('throws for Infinity lon', () => {
+    expect(() => ang2pixNest(4, Infinity, 0)).toThrow()
+  })
+
+  it('throws for -Infinity lat', () => {
+    expect(() => ang2pixNest(4, 0, -Infinity)).toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Unit tests: pix2angNest — input guards
+// ---------------------------------------------------------------------------
+
+describe('pix2angNest guards', () => {
+  it('throws for order < 0', () => {
+    expect(() => pix2angNest(-1, 0)).toThrow()
+  })
+
+  it('throws for order > 13', () => {
+    expect(() => pix2angNest(14, 0)).toThrow()
+  })
+
+  it('throws for negative ipix', () => {
+    expect(() => pix2angNest(2, -1)).toThrow()
+  })
+
+  it('throws for ipix >= 12*nside^2', () => {
+    const order = 2
+    const npix = 12 * (1 << order) * (1 << order)
+    expect(() => pix2angNest(order, npix)).toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Unit tests: blockCornerAngNest — input guards
+// ---------------------------------------------------------------------------
+
+describe('blockCornerAngNest guards', () => {
+  it('throws for order > 13', () => {
+    expect(() => blockCornerAngNest(14, 0, 0, 0, 1, 0, 0)).toThrow()
+  })
+
+  it('throws for face > 11', () => {
+    expect(() => blockCornerAngNest(4, 12, 0, 0, 1, 0, 0)).toThrow()
+  })
+
+  it('throws for face < 0', () => {
+    expect(() => blockCornerAngNest(4, -1, 0, 0, 1, 0, 0)).toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Unit tests: unwrapLonAround
+// ---------------------------------------------------------------------------
+
+describe('unwrapLonAround', () => {
+  it('no-op when lon is already close to refLon', () => {
+    expect(unwrapLonAround(10, 15)).toBeCloseTo(10, 10)
+  })
+
+  it('wraps 350 to -10 when refLon is 0', () => {
+    expect(unwrapLonAround(350, 0)).toBeCloseTo(-10, 10)
+  })
+
+  it('wraps -10 to 350 when refLon is 360', () => {
+    expect(unwrapLonAround(-10, 360)).toBeCloseTo(350, 10)
+  })
+
+  it('no-op at 180 when refLon is 180', () => {
+    expect(unwrapLonAround(180, 180)).toBeCloseTo(180, 10)
+  })
+
+  it('face 6 center is near 180° — adjacent vertices stay coherent', () => {
+    // Face 6 (JP[6]=4) straddles lon=180. blockCornerAngNest returns values in [0,360).
+    // A vertex at 355° and a reference vertex at 170° — difference > 180° without unwrap.
+    // After unwrap: 355 + 360*round((170-355)/360) = 355 - 360 = -5; |-5 - 170| = 175 < 180.
+    const refLon = 170
+    const farVertex = 355
+    const unwrapped = unwrapLonAround(farVertex, refLon)
+    expect(unwrapped).toBeCloseTo(-5, 10)
+    expect(Math.abs(unwrapped - refLon)).toBeLessThan(180)
+  })
+
+  it('face 4 center is near 0°/360° — adjacent vertices stay coherent', () => {
+    // Face 4 (JP[4]=0) straddles lon=0/360.
+    // A vertex at 1° and another at 359° should be brought together.
+    const refLon = 1
+    const farVertex = 359
+    const unwrapped = unwrapLonAround(farVertex, refLon)
+    expect(Math.abs(unwrapped - refLon)).toBeLessThan(180)
+    // 359 → -1 (which is 1° away from refLon=1)
+    expect(unwrapped).toBeCloseTo(-1, 10)
   })
 })
 
