@@ -1,0 +1,75 @@
+{
+    "metadata": {
+        ".zattrs": {
+            "Conventions": "CF-1.8",
+            "coordinates": "time crs"
+        },
+        ".zgroup": {
+            "zarr_format": 2
+        },
+        "crs/.zarray": {
+            "chunks": [],
+            "compressor": null,
+            "dtype": "<i4",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [],
+            "zarr_format": 2
+        },
+        "crs/.zattrs": {
+            "grid_mapping_name": "healpix",
+            "healpix_nside": 4,
+            "healpix_order": "nest"
+        },
+        "tas/.zarray": {
+            "chunks": [
+                1,
+                48
+            ],
+            "compressor": null,
+            "dtype": "<f4",
+            "fill_value": 0.0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+                2,
+                192
+            ],
+            "zarr_format": 2
+        },
+        "tas/.zattrs": {
+            "_ARRAY_DIMENSIONS": [
+                "time",
+                "cell"
+            ],
+            "grid_mapping": "crs"
+        },
+        "time/.zarray": {
+            "chunks": [
+                2
+            ],
+            "compressor": {
+                "blocksize": 0,
+                "clevel": 5,
+                "cname": "lz4",
+                "id": "blosc",
+                "shuffle": 1
+            },
+            "dtype": "<f4",
+            "fill_value": 0.0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+                2
+            ],
+            "zarr_format": 2
+        },
+        "time/.zattrs": {
+            "_ARRAY_DIMENSIONS": [
+                "time"
+            ]
+        }
+    },
+    "zarr_consolidated_format": 1
+}

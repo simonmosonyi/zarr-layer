@@ -146,6 +146,12 @@ export interface ZarrLayerOptions {
    * Default: `false`
    */
   renderPoles?: boolean
+  /**
+   * Vertex grid divisions per HEALPix block side. Higher values reduce mesh
+   * approximation error at the cost of more vertices. Default 16.
+   * Only applies to HEALPix datasets.
+   */
+  healpixGridN?: number
 }
 
 export type CRS =

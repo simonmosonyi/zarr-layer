@@ -64,7 +64,12 @@ function detectAntimeridian(rawLons: number[]): {
     // Use (360 - maxGap) as the true arc covered by data, not lonCoverage.
     // For antimeridian faces, normalized lons span [-180, 180] so lonCoverage ≈ 360°
     // even though the real arc is small; (360 - maxGap) gives the correct arc size.
-    if (wrapGap < maxGap && (360 - maxGap) < 270) {
+    //
+    // FP artifact guard: face-boundary vertices may compute lon = π − ε, which
+    // normalizeLon180 maps to ≈ +180° instead of −180°. This creates a spurious
+    // large gap ending near +180°. Genuine antimeridian crossings start their
+    // positive-side data well below 180° (around 90°–150° for face 6).
+    if (wrapGap < maxGap && (360 - maxGap) < 270 && lons[gapEndIdx] < 170) {
       crossesAntimeridian = true
       minLon = lons[gapEndIdx]
       maxLon = lons[gapEndIdx - 1]
@@ -488,16 +493,13 @@ export class HealpixMode implements ZarrMode {
       for (let i = 0; i < data.length; i++) {
         if ((data[i] as number) === target) return i
       }
-      // Nearest-match fallback
-      let best = 0
-      let bestDist = Infinity
-      for (let i = 0; i < data.length; i++) {
-        const dist = Math.abs((data[i] as number) - target)
-        if (dist < bestDist) { bestDist = dist; best = i }
-      }
-      return best
-    } catch {
-      return idx
+      throw new Error(
+        `HealpixMode: selector value ${target} not found in coordinate '${timeDim}'. ` +
+        'Use type:"index" to select by position, or provide an exact coordinate value.'
+      )
+    } catch (e) {
+      if ((e as { name?: string }).name === 'AbortError') return 0
+      throw e
     }
   }
 

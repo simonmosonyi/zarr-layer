@@ -186,6 +186,7 @@ export class ZarrLayer {
   private transformRequest: TransformRequest | undefined
   private customStore: Readable | undefined
   private renderPoles: boolean
+  private healpixGridN: number | undefined
   private lastIsGlobe: boolean | null = null
   private usingDirectMapboxGlobePath: boolean = false
   private mapboxDirectGlobePathAvailable: boolean = false
@@ -303,6 +304,7 @@ export class ZarrLayer {
     transformRequest,
     store,
     renderPoles = false,
+    healpixGridN,
   }: ZarrLayerOptions) {
     if (!id) {
       throw new Error('[ZarrLayer] id is required')
@@ -377,6 +379,7 @@ export class ZarrLayer {
     this.transformRequest = transformRequest
     this.customStore = store
     this.renderPoles = renderPoles
+    this.healpixGridN = healpixGridN
   }
 
   private emitLoadingState(): void {
@@ -593,7 +596,8 @@ export class ZarrLayer {
         this.zarrStore,
         this.variables[0],
         this.normalizedSelector,
-        this.fixedDataScale
+        this.fixedDataScale,
+        this.healpixGridN !== undefined ? { gridN: this.healpixGridN } : {}
       )
     } else if (desc.multiscaleType === 'tiled') {
       this.mode = new TiledMode(

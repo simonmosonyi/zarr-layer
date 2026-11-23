@@ -878,7 +878,8 @@ export class ZarrStore {
       return true
     }
 
-    // Pattern 2: CF crs variable with grid_mapping_name === 'healpix'
+    // Pattern 2: CF CRS scalar variable with grid_mapping_name === 'healpix'.
+    // Reads healpix_nside (order = round(log2(nside))) and healpix_order (must be 'nest').
     // Only feasible on consolidated stores where we can enumerate contents cheaply.
     if (this.isConsolidatedStore(this.store)) {
       const entries = this.store.contents()
@@ -887,15 +888,33 @@ export class ZarrStore {
         try {
           const arr = await openFunc(this.root.resolve(entry.path.slice(1)), { kind: 'array' })
           const attrs = arr.attrs as Record<string, unknown> | undefined
-          if (attrs?.grid_mapping_name === 'healpix') {
-            const order = Number(attrs?.refinement_level ?? NaN)
-            if (Number.isFinite(order) && order >= 0) {
-              this._setHealpixSingle(order)
-              return true
-            }
+          if (attrs?.grid_mapping_name !== 'healpix') continue
+
+          const healpixOrder = attrs?.healpix_order as string | undefined
+          if (healpixOrder === 'ring') {
+            throw new Error(
+              `HealpixMode: healpix_order="ring" detected in CRS variable '${entry.path}'. ` +
+              'Only NESTED indexing is supported. Re-encode the data with hp.reorder(arr, r2n=True).'
+            )
           }
-        } catch {
-          // skip arrays that fail to open
+
+          const nside = Number(attrs?.healpix_nside ?? NaN)
+          if (!Number.isFinite(nside) || nside <= 0 || (nside & (nside - 1)) !== 0) {
+            throw new Error(
+              `HealpixMode: healpix_nside is missing or not a power of 2 in CRS variable '${entry.path}'.`
+            )
+          }
+          const order = Math.round(Math.log2(nside))
+          if (order < 0 || order > 13) {
+            throw new Error(
+              `HealpixMode: healpix_nside=${nside} gives order=${order} which is outside [0, 13].`
+            )
+          }
+          this._setHealpixSingle(order)
+          return true
+        } catch (e) {
+          if ((e as { message?: string }).message?.startsWith('HealpixMode:')) throw e
+          // skip arrays that fail to open (not a healpix CRS variable)
         }
       }
     }

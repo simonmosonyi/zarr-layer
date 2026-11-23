@@ -1,0 +1,5 @@
+{
+    "grid_mapping_name": "healpix",
+    "healpix_nside": 4,
+    "healpix_order": "nest"
+}

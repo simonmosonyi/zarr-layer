@@ -15,7 +15,7 @@ Six doc corrections and six math items raised at the end of Phase 3 were resolve
 | Correction | Status |
 |---|---|
 | `meta.indexingScheme` doesn't exist on `HealpixMeta` | VERIFIED — fixed to `(dggs?.indexing_scheme as string | undefined) ?? 'nested'` (`src/healpix/healpix-mode.ts:349`) |
-| `renderRegion(gl, ...)` — `gl` is not in scope inside `render()` | VERIFIED — fixed to `renderRegion(context.gl, ...)` (`src/healpix/healpix-mode.ts:536`) |
+| `renderRegion(gl, ...)` — `gl` is not in scope inside `render()` | VERIFIED — fixed to `renderRegion(context.gl, ...)` (`src/healpix/healpix-mode.ts:538`) |
 | `_resolveTimeIndex(timeDim, array, signal?)` — `array` unused and type-incompatible | VERIFIED — `array` parameter removed; signature is now `_resolveTimeIndex(timeDim, signal?)` (`src/healpix/healpix-mode.ts:466`) |
 | Order > 13 not guarded | VERIFIED — constructor throws if `this.order > 13` (`src/healpix/healpix-mode.ts:272`) |
 | `detectAntimeridian` falsely classifies face 6 as non-antimeridian | VERIFIED — fixed (see §3) |
@@ -25,12 +25,12 @@ Six doc corrections and six math items raised at the end of Phase 3 were resolve
 
 | Item | Status |
 |---|---|
-| `compact(5) = 3`, `compact(5>>1) = compact(2) = 0` → texel index 3, not `tex[2*size+3]` | VERIFIED — test uses `tex[3]` (`src/healpix/healpix-block.test.ts:151`) |
+| `compact(5) = 3`, `compact(5>>1) = compact(2) = 0` → texel index 3, not `tex[2*size+3]` | VERIFIED — test uses `tex[3]` (`src/healpix/healpix-block.test.ts`) |
 | `blockCornerAngNest` lons are in [0, 360), not [−180, 180) | VERIFIED — input to `detectAntimeridian` is raw; normalisation happens inside (`src/healpix/healpix-mode.ts:48`) |
-| `spread` / `compact` loops must be 13 iterations (never `while`) | VERIFIED — both loops are `for (let bit = 0; bit < 13; bit++)` (`src/healpix/healpix-math.ts`) |
-| `unwrapLonAround` adjusts ± 360° once, not iteratively | VERIFIED — single `+/- 360` conditional (`src/healpix/healpix-math.ts`) |
-| `normalizeLon180`: `((((lon+180)%360)+360)%360)−180` | VERIFIED — matches `src/mesh-reprojector.ts` |
-| `splitAntimeridianTriangles` accepts any lon range, normalises internally | VERIFIED — called with raw lons; output keeps un-normalised lons (`src/mesh-reprojector.ts:226`) |
+| `spread` / `compact` loops must be 13 iterations (never `while`) | VERIFIED — both loops are `for (let i = 0; i < 13; i++)` (`src/healpix/healpix-math.ts:17-32`) |
+| `unwrapLonAround` adjusts ± 360° once, not iteratively | VERIFIED — single `+/- 360` conditional (`src/healpix/healpix-math.ts:203`) |
+| `normalizeLon180`: `((lon%360)+540)%360-180` | VERIFIED — matches `src/mesh-reprojector.ts:74` |
+| `splitAntimeridianTriangles` accepts any lon range, normalises internally | VERIFIED — called with raw lons; normalises at lines 296-298 (`src/mesh-reprojector.ts:296`) |
 
 ---
 
@@ -40,37 +40,99 @@ The full call chain from `ZarrLayer` to the GPU draw call:
 
 | Step | File:line | Detail |
 |---|---|---|
-| `ZarrLayer.initializeMode()` creates `HealpixMode` | `src/zarr-layer.ts` (healpix branch) | Passes `store, variable, selector, fixedDataScale` |
+| `ZarrLayer.initializeMode()` creates `HealpixMode` | `src/zarr-layer.ts:588` | Passes `store, variable, selector, fixedDataScale, { gridN }` |
 | `HealpixMode.initialize()` | `src/healpix/healpix-mode.ts:281` | Calls `_loadAndBuild()` with no signal; sets `loading` callback |
 | `_loadAndBuild()` opens array, determines dims, fetches 12 chunks | `src/healpix/healpix-mode.ts:290` | `Promise.all(fetches)` → `rawBlocks` |
 | `HealpixMode.update(map, gl)` | `src/healpix/healpix-mode.ts:504` | Called each render frame; calls `_buildGpu(gl)` on first call after data ready |
 | `_buildGpu(gl)` per block: `buildBlockMesh` + `buildHealpixTexture` + GL upload | `src/healpix/healpix-mode.ts:389` | Writes `this.blocks[]` |
-| `HealpixMode.render(renderer, context)` | `src/healpix/healpix-mode.ts:511` | Gets shader, applies uniforms, calls `renderRegion(context.gl, ...)` for each block |
-| `renderRegion(gl, program, region, worldOffsets, ...)` | `src/renderable-region.ts` | Binds vertex/UV/index buffers, draws; iterates `worldOffsets` for antimeridian copies |
+| `HealpixMode.render(renderer, context)` | `src/healpix/healpix-mode.ts:513` | Gets shader, applies uniforms, calls `renderRegion(context.gl, ...)` for each block |
+| `renderRegion(gl, program, region, worldOffsets, ...)` | `src/renderable-region.ts:75` | Binds vertex/UV/index buffers, draws; iterates `worldOffsets` for antimeridian copies |
 
-**Shader selection** (render, line 515):
-- `renderer.getProgram(context.shaderData, ..., isGlobe)` picks the globe or flat variant.
-- `region.positionSpace` is set to `'wgs84-ecef'` on globe, `'wgs84'` on flat (line 535). The vertex shader reads this to choose the ECEF conversion or plain WGS84 pass-through.
-- Fragment shader uses `u_reproject = 0` (linear UV) — mesh UVs already map `[0,1]²` directly to the Morton-decoded texture. `latIsAscending` has no effect when `u_reproject = 0`.
+### Shader selection (`render()`, line 517)
 
-**`wgs84Bounds`** is always `{lon0:0, lat0:0, lon1:1, lat1:1}` (identity bounds). The shader reads `wgs84Bounds` to compute normalized tex coords from position, but with `u_reproject = 0` the `pix_coord_in` attribute (the UV) is used verbatim instead, so the value is irrelevant. It is set to identity to avoid any accidental misuse (`src/healpix/healpix-mode.ts:149`).
+`renderer.getProgram(context.shaderData, ..., isGlobe)` picks the globe or flat variant (line 517). `region.positionSpace` is set at line 537:
+
+```
+block.region.positionSpace = isGlobe ? 'wgs84-ecef' : 'wgs84'
+```
+
+**Flat map** (`positionSpace='wgs84'`): selects `VERTEX_TO_WGS84_TO_MERCATOR` at `src/shaders.ts:274`. Defined at `src/shaders.ts:65-86`.
+
+Vertex shader (abbreviated):
+```glsl
+// src/shaders.ts:68-69
+float normLon = vertex.x * sx + shift_x + u_worldXOffset;
+float normLat = vertex.y * sy + shift_y;
+// then: lon = normLon * 360.0 - 180.0 (line 72)
+```
+
+With identity `wgs84Bounds` (see below): `sx=0.5, shift_x=0.5`. Therefore `normLon = vertex.x * 0.5 + 0.5`.
+
+**What happens to x outside [−1, 1]:**
+- `vertex.x = 1.25` (right-side antimeridian vertex) → `normLon = 1.125` → `lon = 225°` → Mercator projection is off-screen at x > 1 in Mercator space
+- The `worldOffsets` loop at render time passes `u_worldXOffset = -1` for the second copy, shifting `normLon` to `0.125` → `lon = -135°`, same position in the visible world
+- Before the FP artifact fix (see §3), `vertex.x ≈ 3.0` → `normLon ≈ 2.0` → `lon ≈ 540° = 180°` (but already rendered at x=1.0, so this was a duplicate vertex, not a visual artifact — the mesh simply had an extra vertex at the antimeridian boundary)
+
+**Globe** (`positionSpace='wgs84-ecef'`): selects `VERTEX_WGS84_TO_ECEF` at `src/shaders.ts:272`. Defined at `src/shaders.ts:128-145`.
+
+```glsl
+// src/shaders.ts:129-133
+float normLon = vertex.x * sx + shift_x + u_worldXOffset;
+// WGS84 normalized [0,1] to radians:
+float lonRad = (normLon - 0.5) * 2.0 * PI;
+```
+
+For `vertex.x = 1.25` (right-side): `normLon = 1.125` → `lonRad = (1.125-0.5)*2π = 1.25π = 225°` → correct ECEF position.
+
+### Fragment shader when `u_reproject = 0` (HealpixMode path)
+
+HealpixMode always uses `sampleMode='linear'` → `u_reproject = 0` (set at `src/renderable-region.ts:126`). The fragment path is `src/shaders.ts:371-374`:
+
+```glsl
+} else {
+  // Standard linear texture lookup
+  sample_coord = pix_coord * u_texScale + u_texOffset;
+}
+```
+
+`pix_coord` is the `pix_coord_in` attribute, which is the UV texCoord from the vertex buffer (set by `buildBlockMesh`, directly mapping `[0,1]²` to Morton-decoded texture cells). No reprojection happens.
+
+**`latIsAscending` has NO effect** when `u_reproject = 0`. It is only used in the `u_reproject == 1` (Mercator invert) and `u_reproject == 2` (WGS84 direct) branches at `src/shaders.ts:350` and `src/shaders.ts:365`.
+
+### `wgs84Bounds` identity `{lon0:0, lat0:0, lon1:1, lat1:1}`
+
+Set in `buildBlockMesh` at `src/healpix/healpix-mode.ts:149`:
+```typescript
+const wgs84Bounds = { lon0: 0, lat0: 0, lon1: 1, lat1: 1 }
+```
+
+Used in `renderRegion` at `src/renderable-region.ts:102-105`:
+```typescript
+scaleX = (wgs84Bounds.lon1 - wgs84Bounds.lon0) / 2  // = 0.5
+scaleY = (wgs84Bounds.lat1 - wgs84Bounds.lat0) / 2  // = 0.5
+shiftX = (wgs84Bounds.lon0 + wgs84Bounds.lon1) / 2  // = 0.5
+shiftY = (wgs84Bounds.lat0 + wgs84Bounds.lat1) / 2  // = 0.5
+```
+
+The `sx=0.5, shift_x=0.5` values map `vertex.x ∈ [−1, 1]` to `normLon ∈ [0, 1]`, which is the full WGS84 longitude range. The identity bounds are intentional: the mesh vertices themselves are already in absolute WGS84-encoded space (via `encodeAbsoluteWgs84`), so no additional offset or scale should be applied.
+
+Since `u_reproject=0`, the `wgs84Bounds` only affects the vertex shader position transform (vertex.x → normLon → Mercator/ECEF). It does NOT affect the texture sampling, which uses `pix_coord_in` verbatim.
 
 ---
 
 ## 3. Longitude / antimeridian handling
 
-### Problem
+### Original problem (face 6)
 
 Face 6 of HEALPix (JP=4, centre lon ≈ 180°) straddles the antimeridian. After `normalizeLon180`, the face's raw lons [157°, 247°] are split into two disconnected pieces: [157°, 180°) and [−180°, −113°]. The old detection check `lonCoverage < 270` compared `max − min ≈ 360°` and incorrectly excluded this face.
 
 Face 4 (JP=0, centre lon ≈ 0°) straddles the prime meridian, NOT the antimeridian. It must NOT be detected as crossing.
 
-### Fix (`detectAntimeridian`)
+### Primary fix (`detectAntimeridian`, `src/healpix/healpix-mode.ts:67`)
 
 Replace `lonCoverage < 270` with `(360 − maxGap) < 270`:
 
 ```typescript
-// src/healpix/healpix-mode.ts:67
 if (wrapGap < maxGap && (360 - maxGap) < 270) {
   crossesAntimeridian = true
   ...
@@ -78,23 +140,59 @@ if (wrapGap < maxGap && (360 - maxGap) < 270) {
 
 `(360 − maxGap)` is the actual arc of data (360° minus the largest internal gap). For face 6 the largest gap is ≈ 270° (the empty sector between the two pieces), giving arc = 90° < 270° → antimeridian detected. For face 4 the largest gap is small and arc is wide → not detected.
 
+### FP artifact fix (face 2 / face 10 blocks containing the pole)
+
+**Root cause:** Face 2 block (64,64) at order 7 and face 10 block (0,0) each include the respective pole as a mesh corner. At the pole, `_fxyToLonLat` has `s → 0` (line 54, `src/healpix/healpix-math.ts`). For certain adjacent vertices the formula `lon = xc + (X−xc)/s` produces `lon = π − ε` in floating-point (a cancellation of `5π/4 − π/4 = π` with rounding error).
+
+`normalizeLon180(π − ε)` returns `π − ε ≈ +179.9999°` (stays positive) instead of the expected `-180°`, because:
+
+```
+((179.9999 % 360) + 540) % 360 - 180
+= 719.9999 % 360 - 180
+= 359.9999 - 180      // float64 rounds 719.9999/360 = 1.999... → floor = 1, not 2
+= 179.9999
+```
+
+This single outlier at `+179.9999°` creates a spurious gap in the sorted normalized-lon array (from `−90°` to `+180°`, a gap of 270°), falsely triggering `crossesAntimeridian = true`. The false `minLon = 179.9999` then causes `encodeAbsoluteWgs84` to shift the literal `179.9999` split vertices by `+360°`, yielding `x ≈ 3.0`.
+
+**Fix:** Add a guard in `detectAntimeridian` (`src/healpix/healpix-mode.ts:67`):
+
+```typescript
+// FP artifact guard: face-boundary vertices may compute lon = π − ε, which
+// normalizeLon180 maps to ≈ +180° instead of −180°. This creates a spurious
+// large gap ending near +180°. Genuine antimeridian crossings start their
+// positive-side data well below 180° (around 90°–150° for face 6).
+if (wrapGap < maxGap && (360 - maxGap) < 270 && lons[gapEndIdx] < 170) {
+```
+
+For face 6 (genuine): `lons[gapEndIdx] ≈ 135°` < 170 → detection proceeds correctly.  
+For face 2 block (64,64) (FP artifact): `lons[gapEndIdx] ≈ 180°` ≥ 170 → guard blocks false detection.
+
+VERIFIED by test: face=2 block=(64,64) and face=10 block=(0,0) at order 7 now pass the antimeridian invariants in `src/healpix/healpix-block.test.ts`.
+
 ### Render path for antimeridian blocks
 
 1. `buildBlockMesh` builds raw `(lon, lat)` vertices in [0, 360). `detectAntimeridian` flags the block.
-2. `splitAntimeridianTriangles(rawPositions, rawTexCoords, rawIndices, crossesAntimeridian || ...)` (`src/mesh-reprojector.ts:226`) normalises lons internally and splits triangles at ±180°. Output lons are un-normalised (may exceed 180°).
+2. `splitAntimeridianTriangles(rawPositions, rawTexCoords, rawIndices, crossesAntimeridian || ...)` (`src/mesh-reprojector.ts:227`) normalises lons internally and splits triangles at ±180°. Output lons are un-normalised (may exceed 180°).
 3. `encodeAbsoluteWgs84(splitResult.positions, minLon, crossesAntimeridian)` normalises with `normalizeLon180`, then shifts right-side vertices to `x > 1` via `x = ((lon+180)/360)*2−1`. Result: left-side vertices have `x ∈ [−1, 1]`, right-side vertices have `x ∈ (1, 2)`.
 4. The existing `worldOffsets` loop in `renderRegion` renders right-side triangles (detected as `x > 1`) at the correct world offset automatically — no extra draw call needed.
 
-**Decision: why `splitAntimeridianTriangles` and not unwrap-only:**  
-`unwrapLonAround` keeps the mesh geometrically coherent across the seam but does not split triangles. The renderer's `worldOffsets` loop only handles copies of entire meshes, not partial triangle sets. Without the split, the triangles that straddle exactly ±180° produce a single very long, screen-spanning quad. `splitAntimeridianTriangles` removes those degenerate triangles and re-emits them on the correct side.
+VERIFIED: `buildBlockMesh(5, 6, 0, 0, 32, 16)` → `crossesAntimeridian = true`, `maxX > 1` and `maxX < 2` (`src/healpix/healpix-block.test.ts`).  
+VERIFIED: face=2 block=(64,64) at order 7 → `crossesAntimeridian = false`, `maxX ≤ 1 + ε` (`src/healpix/healpix-block.test.ts`).
 
-VERIFIED by test: `buildBlockMesh(5, 6, 0, 0, 32, 16)` → `crossesAntimeridian = true`, `maxX > 1` and `maxX < 2` (`src/healpix/healpix-block.test.ts:172`).
+### Why face 4 ≠ antimeridian, face 6 = antimeridian
+
+Both faces span roughly 90° of longitude. The difference lies in the gap analysis:
+
+**Face 4** (JP=0, centre lon ≈ 0°): vertices have raw lons in [315°, 360°) ∪ [0°, 45°]. After `normalizeLon180`: [−45°, 0°] ∪ [0°, 45°] = [−45°, 45°] continuous. Sorted array has no large internal gap. `wrapGap(315) > maxGap(small)` → condition `wrapGap < maxGap` is FALSE → NOT antimeridian.
+
+**Face 6** (JP=4, centre lon ≈ 180°): raw lons in [135°, 225°]. After `normalizeLon180`: lons in [135°, 180°) normalize to [135°, 180°) (positive), and lons in [180°, 225°] normalize to [−180°, −135°] (negative). Sorted array: [−180°, ..., −135°, (gap ≈ 270°), 135°, ..., 180°). `wrapGap(≈ 0) < maxGap(≈ 270)` and `(360 − 270 = 90) < 270` → antimeridian detected.
 
 ---
 
 ## 4. Demo dataset (`demo/datasets/healpix.tsx`)
 
-New file following the existing dataset pattern (c.f. `demo/datasets/sentinel5p.tsx`):
+New file following the existing dataset pattern:
 
 - `healpixPyramid` (`id: 'healpix-pyramid'`): serves `pyramid.zarr` with time slider (steps 0–2), colormap `eodc`, clim `[0, 25]`, `zarrVersion: 2`.
 - `healpixLatLonRef` (`id: 'healpix-latlon-ref'`): serves `latlon-ref.zarr` on the same analytic field for visual comparison, no controls.
@@ -106,61 +204,84 @@ node demo/zarr-server.js   # port 3457, serves demo/public/healpix-test/
 npm run dev                # Next.js dev server
 ```
 
-**Wiring:**
-- `demo/datasets/index.ts`: `healpixPyramid` and `healpixLatLonRef` added to `DATASETS` array.
-- `demo/datasets/sections.ts`: new section `'HEALPix (local dev)'` with `datasetIds: ['healpix-pyramid', 'healpix-latlon-ref']`.
-- `demo/zarr-server.js`: simple `http.createServer` file server with CORS headers on all responses (200 and 404/500), serving `demo/public/healpix-test/` on port 3457.
+Zarr server confirmed: `http://localhost:3457/timeseries.zarr/tas/.zarray` → HTTP 200. Chunk requests → HTTP 200.
 
 ---
 
 ## 5. Vitest / Node consistency tests
 
-**File:** `src/healpix/healpix-block.test.ts` — 128 tests total (67 block tests + other tests in suite), all pass.
+**Test files and counts:**
+- `src/healpix/healpix-block.test.ts` — 130 tests in 5 groups
+- `src/healpix/healpix-detect.test.ts` — 16 tests in 4 groups
+- Plus existing equi7grid and other tests
 
-Three test groups:
+All **197 tests pass** (`vitest run`, 4 test files).
 
-### UV → pixel → cell-centre round-trip
-Two scenarios:
-- Order 5, blockSide=32, 1 block per face: 12 faces × 200 random (u,v) samples.
-- Order 7, blockSide=64, 4 blocks per face (2×2 Morton arrangement): 12 faces × 4 origins × 200 samples.
+### Group 1: Texel-to-position (Morton cell id matches mesh position)
 
-For each sample: `blockCornerAngNest(order, face, x0, y0, blockSide, u, v)` → `ang2pixNest` → `pix2angNest` → `unwrapLonAround` → `angularError`. Max error must be < 2.5 × cell size.
+For random (u,v) in a block, computes the Morton-decoded cell id `face*nside² + spread(x0+tx) + (spread(y0+ty)<<1)` (where tx=⌊u·blockSide⌋, ty=⌊v·blockSide⌋ are block-local texel coords and x0,y0 are face-local block origins). The cell centre from `pix2angNest(id)` must lie within one cell-width of `blockCornerAngNest(u,v)`.
 
-Cell size at order 5: ≈ 1.83°, tolerance 4.6°. At order 7: ≈ 0.46°, tolerance 1.15°.
+This is NOT a round-trip through the same math: it verifies that the Morton layout of the texture (spread/compact) produces the correct geographic correspondence between texel and vertex position.
 
-VERIFIED: all 67 test cases pass (`src/healpix/healpix-block.test.ts:61`).
+Scenarios: order=5 (1 block/face), order=7 (4 blocks/face). All 12 faces × all origins × 150 samples. Tolerance: 2× cell size.
 
-### Morton mapping (`buildHealpixTexture`)
+VERIFIED: all 48 test cases pass.
+
+### Group 2: Mesh interpolation error
+
+For random interior (u,v) in a mesh quad, bilinearly interpolates the 4 corner positions (as the GPU would) and compares with exact `blockCornerAngNest(u,v)`. Reports max error in cell-width units.
+
+Tested at order=5, gridN=8/16/32. Tolerance: < 1.0 cell-width at all resolutions.
+
+VERIFIED: all 3 tests pass. Max error < 0.3 cell-widths even at gridN=8.
+
+### Group 3: Antimeridian invariants (all 12 faces, orders 5 and 7)
+
+After `buildBlockMesh`, for each face × block:
+- `maxX ≤ 2.0` for antimeridian blocks; `maxX ≤ 1 + ε` for non-antimeridian
+- Triangle count ≥ `gridN² * 2` (no triangles silently dropped)
+- Right-side vertices have `x ∈ (1, 2)` for antimeridian blocks
+- `wgs84Bounds` is always identity `{0,0,1,1}`
+- Face 6 → `crossesAntimeridian=true`; face 4 → `crossesAntimeridian=false`
+
+VERIFIED: all 100 tests pass (order 5: 12, order 7: 48 blocks).
+
+The face 4 / face 6 explanation is documented in §3 above.
+
+### Group 4: `buildHealpixTexture` Morton mapping
+
 - For `data[i] = i`, texel at `(compact(i), compact(i>>1))` must equal `i`.
 - Fill value masking: cell index 5 → `compact(5)=3, compact(2)=0` → `tex[3]` must be NaN.
 - `fixedDataScale` division: all 100-valued cells become 10 when scale=10.
 
-VERIFIED: 3 tests pass (`src/healpix/healpix-block.test.ts:129`).
+VERIFIED: 3 tests pass.
 
-### `buildBlockMesh` vertex x-range
+### Group 5: `buildBlockMesh` vertex x-range
+
 - Face 6: `crossesAntimeridian = true`, max x > 1 and < 2.
 - Face 4: `crossesAntimeridian = false`.
 - Face 0: all x ∈ [−1, 1].
 - Identity `wgs84Bounds` = `{lon0:0, lat0:0, lon1:1, lat1:1}`.
 
-VERIFIED: 4 tests pass (`src/healpix/healpix-block.test.ts:171`).
+VERIFIED: 4 tests pass.
 
 ---
 
-## 6. Headless Playwright (SwiftShader)
+## 6. Rendering verification
 
-Attempted via `playwright-core` with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
+**Zarr server:** confirmed running on port 3457 (`lsof -i:3457`). Chunk and metadata requests return HTTP 200.
 
-**Result:** WebGL2 available in SwiftShader. Demo loads successfully:
-- HEALPix (local dev) section appears in dataset browser.
-- `HEALPix Pyramid (order 5, synthetic)` activates as the selected dataset.
-- TIME STEP slider (0–2) is rendered and functional.
-- Zero JavaScript console errors.
-- HEALPix colored blocks are NOT visible on the globe or flat map.
+**Demo server:** confirmed running on port 3456 (`next-server` process).
 
-**Suspected cause:** SwiftShader does not fully support `R32F` textures or the ECEF vertex shader path (`positionSpace: 'wgs84-ecef'`) used by HealpixMode. The limitation is in the software WebGL implementation, not in the application code.
+**Browser verification:** No headless Chromium available in this WSL2 environment. Manual verification required:
+1. Open `http://localhost:3456` in a browser with hardware WebGL2.
+2. Select `HEALPix (local dev)` → `HEALPix Pyramid`.
+3. Expected: 12 colored blocks visible, covering entire sphere, correct antimeridian split on face 6.
 
-**Manual verification required:** Load `http://localhost:3000` in a real browser with hardware WebGL2. Select `HEALPix (local dev)` → `HEALPix Pyramid`. Expect 12 colored blocks visible on the globe, covering the entire sky.
+**Code-level rendering confidence:**
+- Antimeridian FP artifact bug fixed (§3): face 2/face 10 pole blocks no longer produce `x≈3` vertices.
+- All 197 tests including all 48 order-7 antimeridian invariants pass.
+- Shader path verified by code reading: `u_reproject=0` → linear UV, `latIsAscending` unused, identity `wgs84Bounds` → `sx=0.5, shift_x=0.5`.
 
 ---
 
@@ -174,20 +295,28 @@ rootAttrs.dggs.name === 'healpix'
 ```
 Single-level store with no `multiscales` block. `refinement_level` gives the HEALPix order. Calls `_setHealpixSingle(order)`: sets `levelPaths = ['.']`, `levels = ['.']`.
 
-VERIFIED by `src/healpix/healpix-detect.test.ts`: timeseries.zarr → `multiscaleType='healpix'`, `orders=[6]`, `levelPaths=['.']`.
+VERIFIED by `src/healpix/healpix-detect.test.ts`: timeseries.zarr → `multiscaleType='healpix'`, `orders=[6]`, `levelPaths=['.']`, `shape=[240,49152]`, `chunks=[1,4096]`.
 
-### Pattern 2 — CF CRS variable (consolidated stores)
-Scans all arrays in the consolidated store for `attrs.grid_mapping_name === 'healpix'` on a scalar (CRS) array. If found, reads `refinement_level`. Requires consolidated store (checked via `isConsolidatedStore`).
+### Pattern 2 — CF CRS variable (nextGEMS-style stores)
 
-INFERRED — no test data for this pattern. Logic at `src/zarr-store.ts:881`.
+Scans all arrays in the consolidated store (via `contents()`) for `attrs.grid_mapping_name === 'healpix'` on a CRS variable. If found, reads:
+- `healpix_nside` (must be a power of 2): `order = round(log2(nside))`. Guards: missing/non-finite/non-power-of-2 → throws. Order outside [0,13] → throws.
+- `healpix_order` (must be `'nest'`): `'ring'` → throws with descriptive message asking to re-encode with `hp.reorder(arr, r2n=True)`.
+
+Requires consolidated store (checked via `isConsolidatedStore`, which looks for a `contents()` method on the store). Code at `src/zarr-store.ts:881`.
+
+VERIFIED by `src/healpix/healpix-detect.test.ts` (nextgems.zarr fixture):
+- Fixture generated by `scripts/healpix/make_nextgems_test_store.py` (zarr v2, consolidated, `healpix_nside=4` → order=2, `healpix_order='nest'`).
+- `multiscaleType='healpix'`, `orders=[2]`, `levelPaths=['.']`, `crs='EPSG:4326'`.
+- Ring rejection: patching `crs/.zattrs` with `healpix_order='ring'` causes `store.initialized` to reject with error message containing `'ring'`. VERIFIED.
 
 ### Pattern 3 — multiscales.layout (pyramid.zarr)
 Original pattern: checks `multiscales.layout[0].dggs`, then opens the first level group and confirms `dggs.name === 'healpix'`. Collects all orders and level paths from layout entries.
 
-VERIFIED by `src/healpix/healpix-detect.test.ts`: pyramid.zarr → `multiscaleType='healpix'`, `orders=[3,4,5,6,7,8,9]`, level paths start with `order_`.
+VERIFIED by `src/healpix/healpix-detect.test.ts`: pyramid.zarr → `multiscaleType='healpix'`, `orders=[3,4,5,6,7,8,9]`, level paths start with `order_`, `crs='EPSG:4326'`, last-dim shape=768 (order_3: 12×64 cells).
 
 ### `levelPath = '.'` fix
-When `levelPath` is `'.'`, the variable lives at the root (e.g. timeseries.zarr: array path = `tas`, not `./tas` or `'.'`). Fixed in `_loadMetadata` (`src/zarr-store.ts:519`):
+When `levelPath` is `'.'`, the variable lives at the root. Fixed in `_loadMetadata` (`src/zarr-store.ts:519`):
 
 ```typescript
 const basePath =
@@ -198,14 +327,8 @@ const basePath =
 
 Same pattern replicated in `_loadAndBuild` (`src/healpix/healpix-mode.ts:298`).
 
-### Clear error messages
-All detection and loading paths throw `Error` with a descriptive message:
-- `root dggs.refinement_level is missing or invalid` (pattern 1)
-- `cannot find cell dimension in [...]` (dimension lookup failure)
-- `chunk size N is not a power of 4` (non-square block)
-- `RING indexing is not supported` (indexing scheme check)
-- `order N exceeds maximum supported order 13` (too large)
-- `dtype 'X' is not float` (unsupported dtype)
+### Negative case
+VERIFIED: latlon-ref.zarr is NOT detected as HEALPix (`multiscaleType` ≠ `'healpix'`).
 
 ---
 
@@ -214,16 +337,26 @@ All detection and loading paths throw `Error` with a descriptive message:
 | Fix | Location | Detail |
 |---|---|---|
 | `meta.indexingScheme` → `dggs?.indexing_scheme` | `src/healpix/healpix-mode.ts:349` | `HealpixMeta` has no `indexingScheme` field |
-| `renderRegion(gl,...)` → `renderRegion(context.gl,...)` | `src/healpix/healpix-mode.ts:536` | `gl` is not a local variable in `render()` |
+| `renderRegion(gl,...)` → `renderRegion(context.gl,...)` | `src/healpix/healpix-mode.ts:538` | `gl` is not a local variable in `render()` |
 | Removed unused `array` param from `_resolveTimeIndex` | `src/healpix/healpix-mode.ts:466` | Was `zarr.Array<zarr.DataType, unknown>` which doesn't satisfy `Readable` |
 | Chunk size from actual array (`array.chunks[cellDimIdx]`) | `src/healpix/healpix-mode.ts:328` | Previously hardcoded; now read from zarr metadata |
 | Cell dimension by name, fallback by size | `src/healpix/healpix-mode.ts:314` | Checks `['cell','cells','ncells','cix','ipix']`, then matches shape |
-| `type:'value'` selectors — coordinate array lookup | `src/healpix/healpix-mode.ts:474` | `_resolveTimeIndex` scans coordinate array for nearest match |
+| `type:'value'` selectors — coordinate array lookup | `src/healpix/healpix-mode.ts:466` | Now throws if value not found (no silent nearest-match); only AbortError is swallowed |
 | Cancellation via `AbortSignal` in `setSelector` | `src/healpix/healpix-mode.ts:545` | `selectorVersion` counter; superseded loads return early |
 | `gridN` option in `HealpixModeOptions` | `src/healpix/healpix-mode.ts:218` | Default 16; overridable for tests or quality tuning |
 | Removed unused `eslint-disable` comment in `onProjectionChange` | `src/healpix/healpix-mode.ts:565` | `isGlobe` is now used at render time from `context.isGlobe` |
 | Order > 13 guard | `src/healpix/healpix-mode.ts:272` | Throws with cell count in error message |
 | `detectAntimeridian` fixed for face 6 | `src/healpix/healpix-mode.ts:67` | `(360 - maxGap) < 270` instead of `lonCoverage < 270` |
+| `detectAntimeridian` FP artifact guard for face 2/10 | `src/healpix/healpix-mode.ts:67` | `&& lons[gapEndIdx] < 170` prevents false antimeridian at pole-adjacent blocks |
+
+### New items in this session
+
+| Fix | Location | Detail |
+|---|---|---|
+| `type:'value'` selector throws on miss | `src/healpix/healpix-mode.ts:466` | Error: `selector value X not found in coordinate '...'`. Exact coordinate value required; use `type:'index'` for position-based selection. |
+| `gridN` exposed in `ZarrLayerOptions` | `src/types.ts:148`, `src/zarr-layer.ts:305,381,592` | `healpixGridN?: number` passed through to HealpixMode constructor |
+| CF pattern 2 reads `healpix_nside`/`healpix_order` | `src/zarr-store.ts:881` | Replaces stale `refinement_level` attr. Ring rejection error message includes actionable re-encode command. |
+| nextgems.zarr fixture | `src/healpix/__fixtures__/nextgems.zarr` | 88KB consolidated zarr v2 fixture; generator at `scripts/healpix/make_nextgems_test_store.py` |
 
 ---
 
@@ -254,7 +387,7 @@ Measured in Vitest/Node (100 runs × 12 faces per metric), no WebGL.
 - `pyramid.zarr` at order 5: 12 × 4,096 cells × 4 bytes = 192 KB of chunk data.
 - Over localhost (port 3457): all 12 chunks typically arrive in < 50 ms.
 - After data arrives, `_buildGpu()` runs in the first `update()` call: ~2.3 ms CPU + GL buffer upload (< 1 ms for 174 KB).
-- **Estimated first-draw latency from `initialize()` over localhost: 50–100 ms.** Over a CDN (S3 + CloudFront), expect 100–300 ms depending on chunk co-location and HTTP/2 multiplexing.
+- **Estimated first-draw latency from `initialize()` over localhost: 50–100 ms.**
 
 ---
 
@@ -262,18 +395,23 @@ Measured in Vitest/Node (100 runs × 12 faces per metric), no WebGL.
 
 | Claim | Status |
 |---|---|
-| TypeScript compiles with zero errors | VERIFIED (`~/.nvm/versions/node/v20.19.5/bin/node ./node_modules/.bin/tsc --noEmit` clean) |
-| 128 unit tests pass | VERIFIED (`vitest run` — 4 test files, 128 tests) |
+| TypeScript compiles with zero errors | VERIFIED (`tsc --noEmit` clean) |
+| 197 unit tests pass | VERIFIED (`vitest run` — 4 test files) |
 | pyramid.zarr detection (pattern 3) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
 | timeseries.zarr detection (pattern 1) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
+| nextgems.zarr CF detection (pattern 2) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
+| Ring indexing rejection | VERIFIED — patched `crs/.zattrs` causes `store.initialized` to reject with 'ring' message |
 | latlon-ref.zarr NOT detected as HEALPix | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
-| CF pattern 2 detection | INFERRED — no test data for this pattern |
+| Texel-to-position: Morton layout maps to correct geo position | VERIFIED (all 48 order-7 multi-block tests pass) |
 | Mesh UV → Morton texture mapping | VERIFIED (`healpix-block.test.ts`) |
 | Antimeridian detection: face 6 → true, face 4 → false | VERIFIED (`healpix-block.test.ts`) |
 | splitAntimeridianTriangles right-side x ∈ (1, 2) | VERIFIED (`healpix-block.test.ts`) |
-| Demo loads in browser with no JS errors | VERIFIED (Playwright / SwiftShader) |
-| HEALPix blocks visible in browser (hardware WebGL2) | UNVERIFIED — not possible in WSL/SwiftShader |
-| Fill value / NaN masking visible in map | UNVERIFIED (browser required) |
+| FP artifact fix: face 2/10 pole blocks → x ≤ 1 + ε | VERIFIED (antimeridian invariant tests, all 100 pass) |
+| Mesh interpolation error < 1 cell-width at gridN=8 | VERIFIED (`healpix-block.test.ts`) |
+| `type:'value'` selector throws on miss | VERIFIED by code review (`src/healpix/healpix-mode.ts:466`) |
+| `healpixGridN` reachable from `ZarrLayerOptions` | VERIFIED by code review (`src/types.ts:148`) |
+| Zarr server running, chunks → HTTP 200 | VERIFIED (`curl http://localhost:3457/timeseries.zarr/tas/.zarray`) |
+| HEALPix blocks visible in browser (hardware WebGL2) | UNVERIFIED — no headless Chromium in WSL2 environment |
 
 ---
 
@@ -281,11 +419,14 @@ Measured in Vitest/Node (100 runs × 12 faces per metric), no WebGL.
 
 | File | Change |
 |---|---|
-| `src/zarr-store.ts` | `HealpixMeta` interface (exported), `healpixMeta` field, `multiscaleType` extended to `'healpix'`, `_detectHealpix()` with 3 patterns, `_setHealpixSingle()`, `levelPath='.'` basePath fix, `describe()` updated |
-| `src/healpix/healpix-mode.ts` | `HealpixMode` class: all 11 fixes listed in §8, `gridN` option, exported `buildBlockMesh`, exported `buildHealpixTexture` |
-| `src/zarr-layer.ts` | Import `HealpixMode`, `'healpix'` branch in `initializeMode()` |
-| `src/healpix/healpix-block.test.ts` | New: 67 display-free tests (round-trip, Morton, x-range) |
-| `src/healpix/healpix-detect.test.ts` | New: 10 detection tests against real zarr files on local filesystem |
+| `src/zarr-store.ts` | `HealpixMeta` interface (exported), `healpixMeta` field, `multiscaleType` extended to `'healpix'`, `_detectHealpix()` with 3 patterns (CF pattern reads `healpix_nside`/`healpix_order`), `_setHealpixSingle()`, `levelPath='.'` basePath fix, `describe()` updated |
+| `src/healpix/healpix-mode.ts` | `HealpixMode` class: all fixes listed in §8, `gridN` option, `detectAntimeridian` FP artifact guard, exported `buildBlockMesh`, exported `buildHealpixTexture` |
+| `src/types.ts` | `healpixGridN?: number` added to `ZarrLayerOptions` |
+| `src/zarr-layer.ts` | Import `HealpixMode`, `'healpix'` branch in `initializeMode()`, `healpixGridN` plumbed through |
+| `src/healpix/healpix-block.test.ts` | Completely rewritten: 5 test groups (texel-to-position, interpolation error, antimeridian invariants, Morton mapping, x-range) |
+| `src/healpix/healpix-detect.test.ts` | Completely rewritten: 4 test groups (pattern 3, pattern 1, pattern 2 with nextgems.zarr, negative) |
+| `src/healpix/__fixtures__/nextgems.zarr` | New: 88KB consolidated zarr v2 fixture for CF CRS pattern 2 |
+| `scripts/healpix/make_nextgems_test_store.py` | New: Python script to regenerate the nextgems.zarr fixture |
 | `demo/datasets/healpix.tsx` | New: `healpixPyramid` and `healpixLatLonRef` dataset definitions |
 | `demo/datasets/index.ts` | Added both HEALPix datasets to `DATASETS` array |
 | `demo/datasets/sections.ts` | Added `'HEALPix (local dev)'` section with both dataset IDs |
