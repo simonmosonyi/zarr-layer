@@ -2,6 +2,7 @@ import equi7gridSentinel5P from './equi7grid'
 import inca from './inca'
 import spartacus from './spartacus'
 import s1Ard from './s1-ard'
+import { healpixPyramid, healpixLatLonRef } from './healpix'
 import type { Dataset } from './types'
 
 export const DATASETS: Dataset<any>[] = [
@@ -9,6 +10,8 @@ export const DATASETS: Dataset<any>[] = [
   inca,
   spartacus,
   s1Ard,
+  healpixPyramid,
+  healpixLatLonRef,
 ]
 
 export const DATASET_MAP = Object.fromEntries(

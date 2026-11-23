@@ -515,10 +515,12 @@ export class ZarrStore {
       }
     }
 
-    // Open target array to get shape, chunks, dtype, fill_value, dimensions
+    // Open target array to get shape, chunks, dtype, fill_value, dimensions.
+    // levelPath '.' means variable lives at the root (single-level HEALPix store).
+    const firstLevel = this.levels.length > 0 ? this.levels[0] : null
     const basePath =
-      this.levels.length > 0
-        ? `${this.levels[0]}/${this.variable}`
+      firstLevel && firstLevel !== '.'
+        ? `${firstLevel}/${this.variable}`
         : this.variable
     const array = await this._getArray(basePath)
     const arrayAttrs = array.attrs as Record<string, unknown>
@@ -846,7 +848,14 @@ export class ZarrStore {
   }
 
   /**
-   * Detect HEALPix DGGS by inspecting the zarr-conventions multiscales.layout.
+   * Detect HEALPix DGGS. Three patterns, tried in order:
+   *
+   * 1. Root attrs have `dggs.name === 'healpix'` — single-level store (timeseries.zarr pattern).
+   * 2. Root attrs have a CF CRS variable reference (`grid_mapping_name === 'healpix'` on a sibling
+   *    scalar array, e.g. a 'crs' array) — CF conventions for DGGS.
+   * 3. Root attrs have `multiscales.layout` entries with a `dggs` field, confirmed by opening the
+   *    first level group and checking `dggs.name === 'healpix'` (pyramid.zarr pattern).
+   *
    * Returns true if confirmed, sets this.multiscaleType, this.healpixMeta, this.levels.
    */
   private async _detectHealpix(
@@ -855,6 +864,43 @@ export class ZarrStore {
   ): Promise<boolean> {
     if (!this.root) return false
 
+    // Pattern 1: root attrs carry dggs.name directly (single-level, no multiscales)
+    const rootDggs = rootAttrs?.dggs as Record<string, unknown> | undefined
+    if (rootDggs?.name === 'healpix') {
+      const order = Number(rootDggs?.refinement_level ?? NaN)
+      if (!Number.isFinite(order) || order < 0) {
+        throw new Error(
+          `HealpixMode: root dggs.refinement_level is missing or invalid ` +
+          `(got ${String(rootDggs?.refinement_level)}).`
+        )
+      }
+      this._setHealpixSingle(order)
+      return true
+    }
+
+    // Pattern 2: CF crs variable with grid_mapping_name === 'healpix'
+    // Only feasible on consolidated stores where we can enumerate contents cheaply.
+    if (this.isConsolidatedStore(this.store)) {
+      const entries = this.store.contents()
+      for (const entry of entries) {
+        if (entry.kind !== 'array') continue
+        try {
+          const arr = await openFunc(this.root.resolve(entry.path.slice(1)), { kind: 'array' })
+          const attrs = arr.attrs as Record<string, unknown> | undefined
+          if (attrs?.grid_mapping_name === 'healpix') {
+            const order = Number(attrs?.refinement_level ?? NaN)
+            if (Number.isFinite(order) && order >= 0) {
+              this._setHealpixSingle(order)
+              return true
+            }
+          }
+        } catch {
+          // skip arrays that fail to open
+        }
+      }
+    }
+
+    // Pattern 3: multiscales.layout with dggs entries, confirmed by level group attrs
     const ms = rootAttrs?.multiscales as
       | { layout?: { asset: string; dggs?: unknown }[] }
       | undefined
@@ -862,7 +908,6 @@ export class ZarrStore {
     const firstEntry = ms.layout[0]
     if (!firstEntry?.dggs) return false
 
-    // Open first level group to get confirmed DGGS name
     try {
       const levelLoc = this.root.resolve(firstEntry.asset)
       const levelGroup = await openFunc(levelLoc, { kind: 'group' })
@@ -891,6 +936,14 @@ export class ZarrStore {
     this.levels = levelPaths
     this.maxLevelIndex = levelPaths.length - 1
     return true
+  }
+
+  private _setHealpixSingle(order: number): void {
+    this.multiscaleType = 'healpix'
+    this.crs = 'EPSG:4326'
+    this.healpixMeta = { orders: [order], levelPaths: ['.'] }
+    this.levels = ['.']
+    this.maxLevelIndex = 0
   }
 
   /**

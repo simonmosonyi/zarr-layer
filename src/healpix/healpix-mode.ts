@@ -1,15 +1,15 @@
 /**
- * HealpixMode — Phase 4 implementation: fixed-order HEALPix rendering.
+ * HealpixMode — Phase 4: fixed-order HEALPix rendering.
  *
- * Renders all HEALPix chunks at a fixed order (default: highest order ≤ 5 from
- * the available levels) using one R32F texture + one mesh per chunk block.
+ * Renders all NESTED HEALPix chunk blocks at a fixed order using one R32F
+ * texture + one mesh per block. The mesh UV coordinates map directly to the
+ * 2D Morton-decoded texture (u_reproject = 0, linear UV).
  *
- * Data layout: each chunk is a 2^m × 2^m block inside one face.
- * Texture (tx, ty) holds the value at base + spread(tx) + (spread(ty) << 1).
- * Mesh covers the block's geographic extent via blockCornerAngNest.
- *
- * Relies on the existing renderer path: wgs84-ecef vertex shader + u_reproject=0
- * (linear UV) fragment shader. No new shader code.
+ * Antimeridian: face 6 (JP[6]=4, centre lon≈180°) straddles ±180°. The mesh
+ * is built in [0,360) longitude, then passed through splitAntimeridianTriangles
+ * (which normalises internally) and encodeAbsoluteWgs84. The existing
+ * worldOffsets loop in renderRegion renders the right-side triangles (x > 1) at
+ * the correct world offset automatically — no double-draw needed.
  */
 
 import * as zarr from 'zarrita'
@@ -21,150 +21,173 @@ import type { XYLimits } from '../map-utils'
 import type { RenderableRegion } from '../renderable-region'
 import { renderRegion } from '../renderable-region'
 import {
-  compact,
-  blockCornerAngNest,
-  unwrapLonAround,
-} from './healpix-math'
+  normalizeLon180,
+  splitAntimeridianTriangles,
+  encodeAbsoluteWgs84,
+} from '../mesh-reprojector'
+import { compact, blockCornerAngNest } from './healpix-math'
 
 // ---------------------------------------------------------------------------
-// Mesh generation helpers
+// Block mesh generation
 // ---------------------------------------------------------------------------
 
-/** Number of vertex grid divisions per face mesh. */
-const GRID_N = 16
+/** Default vertex grid divisions per block. Overridable via constructor option. */
+const DEFAULT_GRID_N = 16
 
 /**
- * Build a (GRID_N+1)×(GRID_N+1) mesh for a HEALPix block covering
- * (x0, y0) .. (x0+blockSize, y0+blockSize) within `face` at `order`.
+ * Detect antimeridian crossing from an array of lon values (any range).
+ * Returns { crossesAntimeridian, minLon, maxLon } matching the convention
+ * used by encodeAbsoluteWgs84 (minLon = start of data on the "positive" side
+ * when crossing; raw lons may be outside [-180,180)).
+ */
+function detectAntimeridian(rawLons: number[]): {
+  crossesAntimeridian: boolean
+  minLon: number
+  maxLon: number
+} {
+  const lons = rawLons.map(normalizeLon180).sort((a, b) => a - b)
+  if (lons.length === 0) return { crossesAntimeridian: false, minLon: -180, maxLon: 180 }
+
+  let minLon = lons[0]
+  let maxLon = lons[lons.length - 1]
+  const lonCoverage = maxLon - minLon
+  let crossesAntimeridian = false
+
+  if (lonCoverage > 0) {
+    let maxGap = 0
+    let gapEndIdx = 0
+    for (let i = 0; i < lons.length - 1; i++) {
+      const gap = lons[i + 1] - lons[i]
+      if (gap > maxGap) { maxGap = gap; gapEndIdx = i + 1 }
+    }
+    const wrapGap = lons[0] + 360 - lons[lons.length - 1]
+    // Use (360 - maxGap) as the true arc covered by data, not lonCoverage.
+    // For antimeridian faces, normalized lons span [-180, 180] so lonCoverage ≈ 360°
+    // even though the real arc is small; (360 - maxGap) gives the correct arc size.
+    if (wrapGap < maxGap && (360 - maxGap) < 270) {
+      crossesAntimeridian = true
+      minLon = lons[gapEndIdx]
+      maxLon = lons[gapEndIdx - 1]
+    }
+  }
+  if (crossesAntimeridian && minLon >= 180) {
+    minLon -= 360
+    if (minLon <= maxLon) crossesAntimeridian = false
+  }
+  return { crossesAntimeridian, minLon, maxLon }
+}
+
+/**
+ * Build a (gridN+1)×(gridN+1) mesh for the HEALPix block at face `face`,
+ * block-local origin (x0, y0), block size `blockSize` cells, at `order`.
  *
  * Returns:
- *   wgs84Positions: Float64Array of [lon, lat] pairs in degrees, lon ∈ [-180, 180]
- *   texCoords:      Float64Array of [u, v] pairs in [0, 1]
- *   indices:        Uint32Array of triangle indices (2 triangles per quad)
+ *   positions:  Float32Array of encoded WGS84 vertex positions ([-1,1] range)
+ *   texCoords:  Float32Array of UV pairs [0,1]
+ *   indices:    Uint32Array of triangle indices
+ *   wgs84Bounds: identity bounds for shader ({0,0,1,1})
+ *   crossesAntimeridian: true if the block straddles ±180°
  */
-function buildFaceMesh(
+export function buildBlockMesh(
   order: number,
   face: number,
   x0: number,
   y0: number,
-  blockSize: number
-): { wgs84Positions: Float64Array; texCoords: Float64Array; indices: Uint32Array } {
-  const N = GRID_N
-  const numVerts = (N + 1) * (N + 1)
-  const wgs84Positions = new Float64Array(numVerts * 2)
-  const texCoords = new Float64Array(numVerts * 2)
+  blockSize: number,
+  gridN: number
+): {
+  positions: Float32Array
+  texCoords: Float32Array
+  indices: Uint32Array
+  wgs84Bounds: { lon0: number; lat0: number; lon1: number; lat1: number }
+  crossesAntimeridian: boolean
+} {
+  const numVerts = (gridN + 1) * (gridN + 1)
+  const rawPositions = new Float64Array(numVerts * 2) // [lon,lat] in [0,360)
+  const rawTexCoords = new Float64Array(numVerts * 2)
+  const rawLons: number[] = []
 
-  // Compute all vertex positions. Faces 4 (JP=0, lon≈0°) and 6 (JP=4, lon≈180°)
-  // straddle a meridian seam. Collect positions first, then unwrap longitude.
-  for (let j = 0; j <= N; j++) {
-    for (let i = 0; i <= N; i++) {
-      const u = i / N
-      const v = j / N
+  for (let j = 0; j <= gridN; j++) {
+    for (let i = 0; i <= gridN; i++) {
+      const u = i / gridN
+      const v = j / gridN
       const [lon, lat] = blockCornerAngNest(order, face, x0, y0, blockSize, u, v)
-      const idx = j * (N + 1) + i
-      wgs84Positions[idx * 2] = lon
-      wgs84Positions[idx * 2 + 1] = lat
-      texCoords[idx * 2] = u
-      texCoords[idx * 2 + 1] = v
+      const idx = j * (gridN + 1) + i
+      rawPositions[idx * 2] = lon
+      rawPositions[idx * 2 + 1] = lat
+      rawTexCoords[idx * 2] = u
+      rawTexCoords[idx * 2 + 1] = v
+      if (Number.isFinite(lon)) rawLons.push(lon)
     }
   }
 
-  // Unwrap longitudes to keep the mesh coherent: adjust each vertex to be
-  // within 180° of the mesh centroid (u=0.5, v=0.5 vertex).
-  const centerIdx = Math.floor(N / 2) * (N + 1) + Math.floor(N / 2)
-  const refLon = wgs84Positions[centerIdx * 2]
-  for (let k = 0; k < numVerts; k++) {
-    wgs84Positions[k * 2] = unwrapLonAround(wgs84Positions[k * 2], refLon)
-  }
-
-  // Build triangle indices (two triangles per quad, CCW winding)
-  const numTris = N * N * 2
-  const indices = new Uint32Array(numTris * 3)
+  // Build quad triangles (CCW winding)
+  const numTris = gridN * gridN * 2
+  const rawIndices = new Uint32Array(numTris * 3)
   let idx = 0
-  for (let j = 0; j < N; j++) {
-    for (let i = 0; i < N; i++) {
-      const tl = j * (N + 1) + i
+  for (let j = 0; j < gridN; j++) {
+    for (let i = 0; i < gridN; i++) {
+      const tl = j * (gridN + 1) + i
       const tr = tl + 1
-      const bl = tl + (N + 1)
+      const bl = tl + (gridN + 1)
       const br = bl + 1
-      indices[idx++] = tl
-      indices[idx++] = bl
-      indices[idx++] = tr
-      indices[idx++] = tr
-      indices[idx++] = bl
-      indices[idx++] = br
+      rawIndices[idx++] = tl; rawIndices[idx++] = bl; rawIndices[idx++] = tr
+      rawIndices[idx++] = tr; rawIndices[idx++] = bl; rawIndices[idx++] = br
     }
   }
 
-  return { wgs84Positions, texCoords, indices }
-}
+  const { crossesAntimeridian, minLon } = detectAntimeridian(rawLons)
 
-/**
- * Encode lon/lat positions (degrees) into the [-1,1] absolute WGS84 space.
- * lon in [-180, 180] (after unwrapping); lat in [-90, 90].
- */
-function encodeWgs84(wgs84Positions: Float64Array): Float32Array {
-  const n = wgs84Positions.length / 2
-  const out = new Float32Array(n * 2)
-  for (let i = 0; i < n; i++) {
-    const lon = wgs84Positions[i * 2]
-    const lat = wgs84Positions[i * 2 + 1]
-    // Normalize lon: [-180,180] → [-1,1] (but lon may be outside [-180,180] after unwrap)
-    // The shader does: normLon = vertex.x * 0.5 + 0.5; lonRad = (normLon-0.5)*2*PI
-    // which maps vertex.x ∈ [-1,1] → normLon ∈ [0,1] → lon ∈ [-180,180].
-    // For seam-crossing faces, lon may be in e.g. [-190, -170] or [170, 190].
-    // The antimeridian split handles ±180 crossings via splitAntimeridianTriangles.
-    // Here we just encode linearly using the global formula.
-    out[i * 2] = ((lon + 180) / 360) * 2 - 1
-    out[i * 2 + 1] = ((lat + 90) / 180) * 2 - 1
-  }
-  return out
-}
+  // splitAntimeridianTriangles normalises lons internally; it handles any lon range.
+  const splitResult = splitAntimeridianTriangles(
+    rawPositions, rawTexCoords, rawIndices,
+    crossesAntimeridian || (Math.max(...rawLons) - Math.min(...rawLons) >= 180)
+  )
 
-/**
- * Detect if any mesh edge crosses the antimeridian (lon span > 180°).
- * Input: unwrapped lon values (may be outside [-180, 180]).
- */
-function meshCrossesAntimeridian(wgs84Positions: Float64Array): boolean {
-  let minLon = Infinity
-  let maxLon = -Infinity
-  for (let i = 0; i < wgs84Positions.length; i += 2) {
-    const lon = wgs84Positions[i]
-    if (lon < minLon) minLon = lon
-    if (lon > maxLon) maxLon = lon
+  const positions = encodeAbsoluteWgs84(splitResult.positions, minLon, crossesAntimeridian)
+  // Identity bounds: shader maps [-1,1] → [0,1] via vertex * 0.5 + 0.5
+  const wgs84Bounds = { lon0: 0, lat0: 0, lon1: 1, lat1: 1 }
+
+  return {
+    positions,
+    texCoords: new Float32Array(splitResult.texCoords),
+    indices: splitResult.indices,
+    wgs84Bounds,
+    crossesAntimeridian,
   }
-  return maxLon - minLon > 180
 }
 
 // ---------------------------------------------------------------------------
-// GPU resource helpers
+// Texture building
 // ---------------------------------------------------------------------------
 
 /**
- * Build a 2D nside×nside Float32 texture from a 1D chunk array.
- * Texel (tx, ty) = chunkData[spread(tx) + (spread(ty) << 1)].
- * Divides by fixedDataScale to match the existing normalization convention.
+ * Build a 2D `size × size` R32F texture Float32Array from a 1D NESTED chunk.
+ * Texel (tx, ty) = chunk[compact(i) where spread(tx)+spread(ty)<<1 = i] / fixedDataScale.
+ * Morton decode: tx = compact(i), ty = compact(i >> 1).
  */
-function buildHealpixTexture(
+export function buildHealpixTexture(
   chunkData: ArrayLike<number>,
-  nside: number,
+  size: number,
   fillValue: number | null,
   fixedDataScale: number
 ): Float32Array {
-  const texData = new Float32Array(nside * nside)
-  texData.fill(NaN)
-  const ncells = nside * nside
-  for (let i = 0; i < ncells && i < chunkData.length; i++) {
+  const texData = new Float32Array(size * size).fill(NaN)
+  for (let i = 0; i < size * size && i < chunkData.length; i++) {
     const tx = compact(i)
     const ty = compact(i >> 1)
     let v = chunkData[i] as number
     if (fillValue !== null && v === fillValue) v = NaN
-    texData[ty * nside + tx] = v / fixedDataScale
+    texData[ty * size + tx] = v / fixedDataScale
   }
   return texData
 }
 
-function uploadTexture(gl: WebGL2RenderingContext, data: Float32Array, size: number): WebGLTexture {
+function uploadTexture(
+  gl: WebGL2RenderingContext,
+  data: Float32Array,
+  size: number
+): WebGLTexture {
   const tex = gl.createTexture()!
   gl.activeTexture(gl.TEXTURE0)
   gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -177,18 +200,32 @@ function uploadTexture(gl: WebGL2RenderingContext, data: Float32Array, size: num
 }
 
 // ---------------------------------------------------------------------------
-// HealpixMode
+// GPU resource struct
 // ---------------------------------------------------------------------------
 
-/** Per-block GPU resources for one rendered HEALPix chunk. */
 interface BlockGpu {
   texture: WebGLTexture
   vertexBuffer: WebGLBuffer
   uvBuffer: WebGLBuffer
   indexBuffer: WebGLBuffer
-  indexCount: number
-  crossesAntimeridian: boolean
   region: RenderableRegion
+}
+
+// ---------------------------------------------------------------------------
+// HealpixMode
+// ---------------------------------------------------------------------------
+
+export interface HealpixModeOptions {
+  /** Vertex grid divisions per block side. Default 16. */
+  gridN?: number
+}
+
+/** Per-block raw data before GPU upload. */
+interface RawBlock {
+  blockIdx: number
+  data: Float32Array
+  /** block-local chunk size in cells along one face dimension (2^chunkM) */
+  blockSide: number
 }
 
 export class HealpixMode implements ZarrMode {
@@ -199,42 +236,46 @@ export class HealpixMode implements ZarrMode {
   private fixedDataScale: number
   private selector: NormalizedSelector
   private loadingCallback: LoadingStateCallback | undefined
+  private gridN: number
 
   private gl: WebGL2RenderingContext | null = null
-
-  // Rendered blocks (one per chunk at the target order)
   private blocks: BlockGpu[] = []
+  private rawBlocks: RawBlock[] = []
 
-  // HEALPix params for the current render order
+  // HEALPix params for the current render order (set in initialize, before _loadAndBuild)
   private order: number
   private nside: number
-  private chunkM: number    // log4 of chunk size; chunk covers 2^chunkM × 2^chunkM cells
-  private chunkSize: number // = 4^chunkM cells per chunk
+  private chunkM = 0
+  private chunkSize = 0
+
+  // Selector version for cancellation of in-flight reloads
+  private selectorVersion = 0
 
   constructor(
     store: ZarrStore,
     variable: string,
     selector: NormalizedSelector,
-    fixedDataScale: number
+    fixedDataScale: number,
+    options: HealpixModeOptions = {}
   ) {
     this.store = store
     this.variable = variable
     this.selector = selector
     this.fixedDataScale = fixedDataScale
+    this.gridN = options.gridN ?? DEFAULT_GRID_N
 
-    // Phase 4: pick the highest available order ≤ 5
+    // Pick highest available order ≤ 5 for Phase 4 fixed rendering.
+    // Orders > 13 are rejected (nside > 8192, 12*4^13 ≈ 800M cells — impractical).
     const meta = store.healpixMeta
-    const targetOrder = meta
-      ? Math.max(...meta.orders.filter((o) => o <= 5), meta.orders[0])
-      : 5
-    this.order = targetOrder
+    const eligible = meta ? meta.orders.filter((o) => o <= 5 && o <= 13) : []
+    this.order = eligible.length > 0 ? Math.max(...eligible) : (meta?.orders[0] ?? 5)
+    if (this.order > 13) {
+      throw new Error(
+        `HealpixMode: order ${this.order} exceeds maximum supported order 13 ` +
+        `(nside=${1 << this.order}, ~${Math.round(12 * 4 ** this.order / 1e6)}M cells).`
+      )
+    }
     this.nside = 1 << this.order
-    // Chunk size from store (shape[1] / 12 = ncells/12; at order ≤ 6, chunk = nside²)
-    const desc = store.describe()
-    const chunkCells = desc.chunks[1] ?? this.nside * this.nside
-    // chunkM = log2(sqrt(chunkCells)) = log2(nside) for a full-face chunk
-    this.chunkM = Math.round(Math.log2(Math.sqrt(chunkCells)))
-    this.chunkSize = 4 ** this.chunkM
   }
 
   async initialize(): Promise<void> {
@@ -246,7 +287,7 @@ export class HealpixMode implements ZarrMode {
     }
   }
 
-  private async _loadAndBuild(): Promise<void> {
+  private async _loadAndBuild(signal?: AbortSignal): Promise<void> {
     const meta = this.store.healpixMeta
     if (!meta) throw new Error('HealpixMode: store has no healpixMeta')
 
@@ -254,107 +295,134 @@ export class HealpixMode implements ZarrMode {
     if (orderIdx < 0) throw new Error(`HealpixMode: order ${this.order} not in store`)
     const levelPath = meta.levelPaths[orderIdx]
 
-    // Open the zarr array for the target order and variable
-    const arrayPath = `${levelPath}/${this.variable}`
+    const arrayPath = levelPath === '.' ? this.variable : `${levelPath}/${this.variable}`
     const array = await this.store.openArray(arrayPath)
+    if (signal?.aborted) return
 
-    // Determine which dimension is 'time' and which is 'cell'
-    // Shape is (time, ncells) → time index from selector, cell slice = all
+    // Validate dtype
+    const dtype = (array.dtype as string) ?? ''
+    if (!dtype.includes('f')) {
+      throw new Error(
+        `HealpixMode: expected float array, got dtype '${dtype}'. ` +
+        'Only float32 (or float64, converted) is supported.'
+      )
+    }
+
+    // Find cell dimension by name or by size (12 * nside²)
     const dims = array.dimensionNames ?? []
-    const timeIdx = dims.findIndex((d) => d === 'time' || d === 't')
-    const selectedTime = this._resolveTimeIndex(timeIdx)
+    const ncellsExpected = 12 * this.nside * this.nside
+    const cellNames = new Set(['cell', 'cells', 'ncells', 'cix', 'ipix'])
+    let cellDimIdx = dims.findIndex((d) => cellNames.has(d))
+    if (cellDimIdx < 0) {
+      // Fall back: find dimension whose size equals ncells
+      cellDimIdx = array.shape.findIndex((s) => s === ncellsExpected)
+    }
+    if (cellDimIdx < 0) {
+      throw new Error(
+        `HealpixMode: cannot find cell dimension in [${dims.join(', ')}]. ` +
+        `Expected a dimension of size ${ncellsExpected}.`
+      )
+    }
 
-    // Number of blocks = ncells / chunkSize
-    const ncells = this.nside * this.nside * 12
-    const numBlocks = ncells / this.chunkSize
+    // Get chunk size from this actual array
+    const chunkCells = array.chunks[cellDimIdx]
+    if (chunkCells <= 0 || (chunkCells & (chunkCells - 1)) !== 0) {
+      throw new Error(
+        `HealpixMode: chunk size along cell dim must be a power of 2, got ${chunkCells}`
+      )
+    }
+    // chunkCells must be a power of 4 (4^m)
+    const chunkM = Math.round(Math.log2(Math.sqrt(chunkCells)))
+    if (4 ** chunkM !== chunkCells) {
+      throw new Error(
+        `HealpixMode: chunk size ${chunkCells} is not a power of 4 (4^m). ` +
+        'HEALPix NESTED blocks require 4^m cells.'
+      )
+    }
+    this.chunkM = chunkM
+    this.chunkSize = chunkCells
 
-    // Fetch all blocks in parallel
-    const sliceArgs: (number | zarr.Slice)[] = new Array(array.shape.length).fill(null)
-    if (timeIdx >= 0) sliceArgs[timeIdx] = selectedTime
-    const cellDimIdx = timeIdx === 0 ? 1 : 0
+    // Indexing scheme check
+    const dggs = (array.attrs as Record<string, unknown>)?.dggs as
+      | Record<string, unknown>
+      | undefined
+    const scheme = (dggs?.indexing_scheme as string | undefined) ?? 'nested'
+    if (scheme === 'ring') {
+      throw new Error(
+        "HealpixMode: RING indexing is not supported — only NESTED. " +
+        "Re-encode the data with hp.reorder(arr, r2n=True)."
+      )
+    }
+
+    // Resolve time index (handle type:'value' via coordinate lookup)
+    const timeDimIdx = dims.findIndex((d) => d !== dims[cellDimIdx] && !cellNames.has(d))
+    const timeDim = dims[timeDimIdx] ?? 'time'
+    const selectedTime = await this._resolveTimeIndex(timeDim, signal)
+    if (signal?.aborted) return
+
+    const numBlocks = ncellsExpected / this.chunkSize
+    const sliceArgs: (number | zarr.Slice | null)[] = new Array(array.shape.length).fill(null)
+    if (timeDimIdx >= 0) sliceArgs[timeDimIdx] = selectedTime
 
     const fetches = Array.from({ length: numBlocks }, (_, blockIdx) => {
       const start = blockIdx * this.chunkSize
       const end = start + this.chunkSize
       const args = [...sliceArgs]
       args[cellDimIdx] = zarr.slice(start, end)
-      return zarr.get(array, args)
+      return zarr.get(array, args, signal ? { signal } : undefined).then((r) => ({
+        blockIdx,
+        raw: r.data as ArrayLike<number>,
+        blockSide: 1 << this.chunkM,
+      }))
     })
 
     const results = await Promise.all(fetches)
+    if (signal?.aborted) return
 
-    // Build GPU resources per block (deferred until first render when gl is available)
-    // Store raw data for now; _buildGpu() will be called from update()
-    this._rawBlocks = results.map((r, blockIdx) => ({
+    this.rawBlocks = results.map(({ blockIdx, raw, blockSide }) => ({
       blockIdx,
-      data: r.data as Float32Array,
+      data: raw instanceof Float32Array ? raw : new Float32Array(raw),
+      blockSide,
     }))
   }
 
-  private _rawBlocks: { blockIdx: number; data: Float32Array }[] = []
-
   private _buildGpu(gl: WebGL2RenderingContext): void {
-    // Clean up any existing GPU resources
     this._disposeBlocks(gl)
 
     const desc = this.store.describe()
     const fillValue = desc.fill_value
 
-    for (const { blockIdx, data } of this._rawBlocks) {
-      // Block geometry: each block is a 2^chunkM × 2^chunkM square inside one face
-      const globalBlockInFace = blockIdx % (this.nside * this.nside / this.chunkSize)
-      const face = Math.floor(blockIdx * this.chunkSize / (this.nside * this.nside))
-      const blockSide = 1 << this.chunkM // = 2^chunkM cells along each face dimension
+    for (const { blockIdx, data, blockSide } of this.rawBlocks) {
+      const blocksPerFace = (this.nside * this.nside) / this.chunkSize
+      const globalBlockInFace = blockIdx % blocksPerFace
+      const face = Math.floor((blockIdx * this.chunkSize) / (this.nside * this.nside))
 
-      // Block position in face: interleave the block index bits
-      // For a full-face chunk (chunkM === order), x0=0, y0=0
       let x0 = 0
       let y0 = 0
       if (this.chunkM < this.order) {
-        // Multiple blocks per face: use Morton decode of the block index within face
-        const bx = compact(globalBlockInFace)
-        const by = compact(globalBlockInFace >> 1)
-        x0 = bx * blockSide
-        y0 = by * blockSide
+        x0 = compact(globalBlockInFace) * blockSide
+        y0 = compact(globalBlockInFace >> 1) * blockSide
       }
 
-      const { wgs84Positions, texCoords, indices } = buildFaceMesh(
-        this.order,
-        face,
-        x0,
-        y0,
-        blockSide
+      const { positions, texCoords, indices, wgs84Bounds } = buildBlockMesh(
+        this.order, face, x0, y0, blockSide, this.gridN
       )
 
-      const crossesAM = meshCrossesAntimeridian(wgs84Positions)
-
-      // Encode vertices for the GPU
-      const encodedPositions = encodeWgs84(wgs84Positions)
-      const texCoordsF32 = new Float32Array(texCoords)
-
-      // Build texture
       const texData = buildHealpixTexture(data, blockSide, fillValue, this.fixedDataScale)
       const texture = uploadTexture(gl, texData, blockSide)
 
-      // Create vertex buffer
       const vertexBuffer = gl.createBuffer()!
       gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
-      gl.bufferData(gl.ARRAY_BUFFER, encodedPositions, gl.STATIC_DRAW)
+      gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW)
 
-      // Create UV buffer
       const uvBuffer = gl.createBuffer()!
       gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer)
-      gl.bufferData(gl.ARRAY_BUFFER, texCoordsF32, gl.STATIC_DRAW)
+      gl.bufferData(gl.ARRAY_BUFFER, texCoords, gl.STATIC_DRAW)
 
-      // Create index buffer
       const indexBuffer = gl.createBuffer()!
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW)
 
-      // Identity wgs84Bounds: shader maps [-1,1] → [0,1] via vertex * 0.5 + 0.5
-      const wgs84Bounds = { lon0: 0, lat0: 0, lon1: 1, lat1: 1 }
-
-      // mercatorBounds required by RenderableRegion but not used in wgs84-ecef path
       const mercatorBounds = { x0: 0, y0: 0, x1: 1, y1: 1 }
 
       const region: RenderableRegion = {
@@ -377,15 +445,7 @@ export class HealpixMode implements ZarrMode {
         bandTexturesConfigured: new Set(),
       }
 
-      this.blocks.push({
-        texture,
-        vertexBuffer,
-        uvBuffer,
-        indexBuffer,
-        indexCount: indices.length,
-        crossesAntimeridian: crossesAM,
-        region,
-      })
+      this.blocks.push({ texture, vertexBuffer, uvBuffer, indexBuffer, region })
     }
   }
 
@@ -399,37 +459,65 @@ export class HealpixMode implements ZarrMode {
     this.blocks = []
   }
 
-  private _resolveTimeIndex(timeIdx: number): number {
-    if (timeIdx < 0) return 0
-    const timeDim = this.store.describe().dimensions[timeIdx]
-    const sel = timeDim ? this.selector[timeDim] : undefined
+  /**
+   * Resolve a time-dimension selector value to a 0-based array index.
+   * Handles type:'value' by scanning the coordinate array if present.
+   */
+  private async _resolveTimeIndex(
+    timeDim: string,
+    signal?: AbortSignal
+  ): Promise<number> {
+    const sel = this.selector[timeDim]
     if (!sel) return 0
     const v = sel.selected
-    return typeof v === 'number' ? v : 0
+    const idx = typeof v === 'number' ? v : 0
+    if (sel.type !== 'value') return idx
+
+    // type:'value' — look for a coordinate array named timeDim
+    try {
+      const meta = this.store.healpixMeta
+      const levelPath = meta?.levelPaths[meta.orders.indexOf(this.order)] ?? ''
+      const coordPath = levelPath === '.' ? timeDim : `${levelPath}/${timeDim}`
+      const coordArr = await this.store.openArray(coordPath)
+      if (signal?.aborted) return 0
+      const result = (await zarr.get(coordArr, [null], signal ? { signal } : undefined)) as {
+        data: ArrayLike<number>
+      }
+      const data = result.data
+      const target = typeof v === 'number' ? v : Number(v)
+      for (let i = 0; i < data.length; i++) {
+        if ((data[i] as number) === target) return i
+      }
+      // Nearest-match fallback
+      let best = 0
+      let bestDist = Infinity
+      for (let i = 0; i < data.length; i++) {
+        const dist = Math.abs((data[i] as number) - target)
+        if (dist < bestDist) { bestDist = dist; best = i }
+      }
+      return best
+    } catch {
+      return idx
+    }
   }
 
   update(_map: MapLike, gl: WebGL2RenderingContext): void {
-    if (this.gl !== gl) {
-      this.gl = gl
-    }
-    // Build GPU resources on first update when gl is available and data is loaded
-    if (this._rawBlocks.length > 0 && this.blocks.length === 0) {
+    if (this.gl !== gl) this.gl = gl
+    if (this.rawBlocks.length > 0 && this.blocks.length === 0) {
       this._buildGpu(gl)
     }
   }
 
   render(renderer: ZarrRenderer, context: RenderContext): void {
-    const gl = context.gl
     if (this.blocks.length === 0) return
-
     const isGlobe = context.isGlobe ?? false
 
     const shaderProgram = renderer.getProgram(
       context.shaderData,
       context.customShaderConfig,
       !!context.mapbox,
-      true,  // useWgs84
-      isGlobe // useDirectEcef
+      true,
+      isGlobe
     )
 
     renderer.applyCommonUniforms(
@@ -444,33 +532,36 @@ export class HealpixMode implements ZarrMode {
     )
 
     for (const block of this.blocks) {
-      const region = block.region
-      // Switch to flat (wgs84) or globe (wgs84-ecef) path
-      region.positionSpace = isGlobe ? 'wgs84-ecef' : 'wgs84'
-      renderRegion(gl, shaderProgram, region, context.worldOffsets, context.customShaderConfig)
+      block.region.positionSpace = isGlobe ? 'wgs84-ecef' : 'wgs84'
+      renderRegion(context.gl, shaderProgram, block.region, context.worldOffsets, context.customShaderConfig)
     }
   }
 
   dispose(gl: WebGL2RenderingContext | WebGLRenderingContext): void {
     this._disposeBlocks(gl as WebGL2RenderingContext)
-    this._rawBlocks = []
+    this.rawBlocks = []
   }
 
   async setSelector(selector: NormalizedSelector): Promise<void> {
     this.selector = selector
-    // Phase 4: re-fetch on selector change (Phase 5 will add debouncing)
-    if (this.gl) {
-      this.loadingCallback?.({ loading: true, metadata: false, chunks: true })
-      try {
-        await this._loadAndBuild()
-        this._buildGpu(this.gl)
-      } finally {
+    const version = ++this.selectorVersion
+    const controller = new AbortController()
+
+    this.loadingCallback?.({ loading: true, metadata: false, chunks: true })
+    try {
+      await this._loadAndBuild(controller.signal)
+      if (this.selectorVersion !== version) return // superseded
+      if (this.gl) this._buildGpu(this.gl)
+    } catch (e) {
+      if ((e as { name?: string }).name === 'AbortError') return
+      throw e
+    } finally {
+      if (this.selectorVersion === version) {
         this.loadingCallback?.({ loading: false, metadata: false, chunks: false })
       }
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onProjectionChange(_isGlobe: boolean): void {
     // isGlobe is read at render time from context.isGlobe
   }
@@ -479,19 +570,8 @@ export class HealpixMode implements ZarrMode {
     this.loadingCallback = callback
   }
 
-  getCRS(): CRS {
-    return 'EPSG:4326'
-  }
-
-  getXYLimits(): XYLimits | null {
-    return null
-  }
-
-  getMaxLevelIndex(): number {
-    return 0
-  }
-
-  getLevels(): string[] {
-    return this.store.healpixMeta?.levelPaths ?? []
-  }
+  getCRS(): CRS { return 'EPSG:4326' }
+  getXYLimits(): XYLimits | null { return null }
+  getMaxLevelIndex(): number { return 0 }
+  getLevels(): string[] { return this.store.healpixMeta?.levelPaths ?? [] }
 }

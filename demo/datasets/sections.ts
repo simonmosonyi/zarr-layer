@@ -23,4 +23,11 @@ export const SELECTOR_SECTIONS: SelectorSection[] = [
       'Sentinel-1 backscatter datacube (S1-WIZSARD) in EQUI7GRID Europe projection, Austria extent, with 10-level multiscale pyramid.',
     datasetIds: ['s1-ard-at'],
   },
+  {
+    label: 'HEALPix (local dev)',
+    description:
+      'Synthetic temperature-like field on HEALPix NESTED grids. ' +
+      'Requires the local zarr dev server: node demo/zarr-server.js',
+    datasetIds: ['healpix-pyramid', 'healpix-latlon-ref'],
+  },
 ]
