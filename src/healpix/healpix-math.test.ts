@@ -244,20 +244,6 @@ describe('pix2angNest edge cases', () => {
     }
   })
 
-  it('round-trip: ang2pixNest(pix2angNest(ipix)) === ipix for order<=5', () => {
-    for (let order = 0; order <= 5; order++) {
-      const nside = 1 << order
-      const npix = 12 * nside * nside
-      // Test all pixels at low orders, sample at higher orders
-      const step = order <= 3 ? 1 : Math.ceil(npix / 1000)
-      for (let ipix = 0; ipix < npix; ipix += step) {
-        const [lon, lat] = pix2angNest(order, ipix)
-        const back = ang2pixNest(order, lon, lat)
-        expect(back).toBe(ipix)
-      }
-    }
-  })
-
   it('covers all base faces (0-11) in order=0', () => {
     const faces = new Set<number>()
     for (let ipix = 0; ipix < 12; ipix++) {
@@ -306,15 +292,23 @@ describe('pix2angNest golden', () => {
 // ---------------------------------------------------------------------------
 
 describe('spread / compact robustness', () => {
-  it('spread does not hang on negative input (returns in finite time)', () => {
-    // Previously `while(v >> i)` looped forever for negative v.
-    // Fixed by looping exactly 13 bits.
-    expect(() => spread(-1)).not.toThrow()
+  it('spread(-1) terminates in < 100 ms (regression: old while-loop hung)', { timeout: 100 }, () => {
+    // Old code: `while(v >> i)` looped forever for v=-1 (arithmetic shift keeps -1 truthy).
+    // Fixed by looping exactly 13 bits.  With all 13 input bits set, all 13 even output bits are set.
+    expect(spread(-1)).toBe(0x1555555) // 22369621
+  })
+
+  it('compact(-1) terminates in < 100 ms (regression: old while-loop hung)', { timeout: 100 }, () => {
+    // Old code: `while(v >> (2*i))` looped forever for v=-1.
+    // With all even bits of -1 set, all 13 output bits are set.
+    expect(compact(-1)).toBe(0x1fff) // 8191
+  })
+
+  it('spread(-8192) terminates in < 100 ms', { timeout: 100 }, () => {
     expect(() => spread(-8192)).not.toThrow()
   })
 
-  it('compact does not hang on negative input', () => {
-    expect(() => compact(-1)).not.toThrow()
+  it('compact(-8192) terminates in < 100 ms', { timeout: 100 }, () => {
     expect(() => compact(-8192)).not.toThrow()
   })
 

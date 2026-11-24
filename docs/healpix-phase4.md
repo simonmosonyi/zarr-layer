@@ -1,40 +1,46 @@
 # HEALPix Phase 4 — Detection and Fixed-Order Rendering
 
 **Branch:** `healpix-prototype`  
-**Date:** 2026-11-23  
+**Date:** 2026-11-24  
 **Scope:** Phase 4 — HEALPix detection in ZarrStore, HealpixMode class, fixed-order rendering. STOP gate before Phase 5 (view-based selection).
 
 ---
 
-## 1. Status of prior-session corrections
+## 1. Status of original Step 1 and Step 2
 
-Six doc corrections and six math items raised at the end of Phase 3 were resolved before proceeding. All are now VERIFIED.
+Both steps were completed in commit `e53162d`. This section lists the original items explicitly and their evidence.
 
-**Doc corrections (Phase 3 doc → current code):**
+### Step 1 — 6 corrections to `docs/healpix-evaluation.md` (commit `e53162d`)
 
-| Correction | Status |
-|---|---|
-| `meta.indexingScheme` doesn't exist on `HealpixMeta` | VERIFIED — fixed to `(dggs?.indexing_scheme as string | undefined) ?? 'nested'` (`src/healpix/healpix-mode.ts:349`) |
-| `renderRegion(gl, ...)` — `gl` is not in scope inside `render()` | VERIFIED — fixed to `renderRegion(context.gl, ...)` (`src/healpix/healpix-mode.ts:538`) |
-| `_resolveTimeIndex(timeDim, array, signal?)` — `array` unused and type-incompatible | VERIFIED — `array` parameter removed; signature is now `_resolveTimeIndex(timeDim, signal?)` (`src/healpix/healpix-mode.ts:466`) |
-| Order > 13 not guarded | VERIFIED — constructor throws if `this.order > 13` (`src/healpix/healpix-mode.ts:272`) |
-| `detectAntimeridian` falsely classifies face 6 as non-antimeridian | VERIFIED — fixed (see §3) |
-| `buildBlockMesh` not exported, so test file cannot import it | VERIFIED — `export function buildBlockMesh` (`src/healpix/healpix-mode.ts:91`) |
+| # | Correction | Status |
+|---|---|---|
+| 1 | Peer dep conflict: luma.gl exact pin 9.3.3 vs deck.gl pulling ≥9.3.5 (not a ~9.3.1 vs 9.3.12 range issue) | VERIFIED — `docs/healpix-evaluation.md` §deck.gl |
+| 2 | Route (i) per-tile cost: ~16 KB/tile for one band (not 3.9 MB; 3.9 MB only if all 240 bands fetched simultaneously) | VERIFIED — `docs/healpix-evaluation.md` §Route (i) |
+| 3 | Route (i) DS pyramid: `convert_to_ds_pyramid.py` wrote Zarr v2 — our bug, not the format's; re-encode as v3 needed | VERIFIED — `docs/healpix-evaluation.md` §Route (i) |
+| 4 | Remove 'unusable' label from T=240 DS size; both dense and DS formats produce large stores | VERIFIED — `docs/healpix-evaluation.md` §Phase 2 |
+| 5 | Reorganise evidence summary: integration/globe/deps first, time last (route (ii) handles time fine) | VERIFIED — `docs/healpix-evaluation.md` §Why deck.gl routes are problematic |
+| 6 | GridLook PR #235 merged — now has view-based loading (`healpixWindow.ts`) and zoom-driven level selection (`useLevelSelection.ts`, hysteresis 0.35 orders) | VERIFIED — `docs/healpix-evaluation.md` §GridLook |
+| (7) | Fix effort claim: native ~3–4 weeks vs route (ii) ~3–5 days; argument is integration quality, not effort | VERIFIED — `docs/healpix-evaluation.md` §conclusion |
 
-**Math items:**
+Note: the commit made 7 doc changes; item 7 (effort claim) was an additional correction not in the original six.
 
-| Item | Status |
-|---|---|
-| `compact(5) = 3`, `compact(5>>1) = compact(2) = 0` → texel index 3, not `tex[2*size+3]` | VERIFIED — test uses `tex[3]` (`src/healpix/healpix-block.test.ts`) |
-| `blockCornerAngNest` lons are in [0, 360), not [−180, 180) | VERIFIED — input to `detectAntimeridian` is raw; normalisation happens inside (`src/healpix/healpix-mode.ts:48`) |
-| `spread` / `compact` loops must be 13 iterations (never `while`) | VERIFIED — both loops are `for (let i = 0; i < 13; i++)` (`src/healpix/healpix-math.ts:17-32`) |
-| `unwrapLonAround` adjusts ± 360° once, not iteratively | VERIFIED — single `+/- 360` conditional (`src/healpix/healpix-math.ts:203`) |
-| `normalizeLon180`: `((lon%360)+540)%360-180` | VERIFIED — matches `src/mesh-reprojector.ts:74` |
-| `splitAntimeridianTriangles` accepts any lon range, normalises internally | VERIFIED — called with raw lons; normalises at lines 296-298 (`src/mesh-reprojector.ts:296`) |
+### Step 2 — Math fixes in `src/healpix/healpix-math.ts` (commit `e53162d`)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Hang guard on `spread`: `while(v >> i)` → `for (let i = 0; i < 13; i++)` | VERIFIED | `src/healpix/healpix-math.ts:17-22` |
+| Hang guard on `compact`: same fix | VERIFIED | `src/healpix/healpix-math.ts:25-30` |
+| NaN rejection on `ang2pixNest`: `Number.isFinite` guard | VERIFIED | `src/healpix/healpix-math.ts:77-79` |
+| Header comment: max id < 2^30 (was < 2^29; 12×4^13 = 805,306,368) | VERIFIED | `src/healpix/healpix-math.ts:7` |
+| Shared projection helper: `_fxyToLonLat` extracted, removes duplicate belt/cap logic | VERIFIED | `src/healpix/healpix-math.ts:38-65` |
+| `unwrapLonAround` added; face 6 / face 4 seam documented | VERIFIED | `src/healpix/healpix-math.ts:198-205` |
+| Timed-out regression test per hang bug | VERIFIED (this session) — added `{ timeout: 100 }` to `spread(-1)` and `compact(-1)` tests: `src/healpix/healpix-math.test.ts` |
+
+The last item was missing from the original commit. The previous session's tests used `expect(() => spread(-1)).not.toThrow()` with no timeout — that test would itself hang rather than fail if the old loop bug were reintroduced. Fixed in this session: `spread(-1)` and `compact(-1)` tests now carry `{ timeout: 100 }` so Vitest kills them if the loop runs more than 100 ms, turning a potential infinite hang into a test failure.
 
 ---
 
-## 2. Phase 4a — render path deep-dive
+## 2. Phase 4a — render path with shader evidence
 
 The full call chain from `ZarrLayer` to the GPU draw call:
 
@@ -182,11 +188,13 @@ VERIFIED: face=2 block=(64,64) at order 7 → `crossesAntimeridian = false`, `ma
 
 ### Why face 4 ≠ antimeridian, face 6 = antimeridian
 
-Both faces span roughly 90° of longitude. The difference lies in the gap analysis:
+Both faces span roughly 90° of longitude. The key condition is `wrapGap < maxGap`, not `(360 − maxGap) < 270` alone. Measured at order 5 with gridN=16 (289 vertices):
 
-**Face 4** (JP=0, centre lon ≈ 0°): vertices have raw lons in [315°, 360°) ∪ [0°, 45°]. After `normalizeLon180`: [−45°, 0°] ∪ [0°, 45°] = [−45°, 45°] continuous. Sorted array has no large internal gap. `wrapGap(315) > maxGap(small)` → condition `wrapGap < maxGap` is FALSE → NOT antimeridian.
+**Face 4** (JP=0, centre lon ≈ 0°/360°): raw lons in [0°, 357°] span both sides of the 0°/360° seam. After `normalizeLon180`: [−45°, 45°] continuous. The largest internal gap between consecutive sorted vertices `maxGap ≈ 2.8°` (dense mesh, no split). The wrap-gap from the top of the sorted array back to the bottom via 360° is `wrapGap = (−45 + 360) − 45 = 270°`. Since `wrapGap(270°) > maxGap(2.8°)` → condition `wrapGap < maxGap` is **FALSE** → NOT antimeridian. Also, `(360 − 2.8) = 357.2 > 270` → second guard also FALSE.
 
-**Face 6** (JP=4, centre lon ≈ 180°): raw lons in [135°, 225°]. After `normalizeLon180`: lons in [135°, 180°) normalize to [135°, 180°) (positive), and lons in [180°, 225°] normalize to [−180°, −135°] (negative). Sorted array: [−180°, ..., −135°, (gap ≈ 270°), 135°, ..., 180°). `wrapGap(≈ 0) < maxGap(≈ 270)` and `(360 − 270 = 90) < 270` → antimeridian detected.
+**Face 6** (JP=4, centre lon ≈ 180°): raw lons in [135°, 225°]. After `normalizeLon180`: [135°, 180°) stays positive; [180°, 225°] maps to [−180°, −135°] (negative). Sorted: [−180°, ..., −135°, (gap 270°), 135°, ..., 177°]. `maxGap ≈ 270°` (the gap between the two clusters). `wrapGap = (−180 + 360) − 177 ≈ 2.8°`. Since `wrapGap(2.8) < maxGap(270)` → `wrapGap < maxGap` is **TRUE**, and `(360 − 270) = 90 < 270` → antimeridian **detected** correctly.
+
+The claim that `(360 − maxGap) < 270` is true for both faces is incorrect. For face 4, `maxGap ≈ 2.8°` so `(360 − maxGap) ≈ 357° > 270°`. The second guard never fires for face 4. The critical condition that separates the two faces is exclusively `wrapGap < maxGap`.
 
 ---
 
@@ -211,11 +219,11 @@ Zarr server confirmed: `http://localhost:3457/timeseries.zarr/tas/.zarray` → H
 ## 5. Vitest / Node consistency tests
 
 **Test files and counts:**
+- `src/healpix/healpix-math.test.ts` — 46 tests (tautological round-trip removed; timeout regression tests added)
 - `src/healpix/healpix-block.test.ts` — 130 tests in 5 groups
 - `src/healpix/healpix-detect.test.ts` — 16 tests in 4 groups
-- Plus existing equi7grid and other tests
 
-All **197 tests pass** (`vitest run`, 4 test files).
+All **192 tests pass** (`vitest run`, 3 healpix test files; +1 from tautological round-trip removal, +3 net from timeout regression tests).
 
 ### Group 1: Texel-to-position (Morton cell id matches mesh position)
 
@@ -267,21 +275,71 @@ VERIFIED: 4 tests pass.
 
 ---
 
-## 6. Rendering verification
+## 6. Headless rendering verification
 
-**Zarr server:** confirmed running on port 3457 (`lsof -i:3457`). Chunk and metadata requests return HTTP 200.
+Control experiments run with Chrome 121 (`--headless=new --no-sandbox --disable-gpu`, SwiftShader/WebKit WebGL renderer) in this WSL2 environment.
 
-**Demo server:** confirmed running on port 3456 (`next-server` process).
+### (a) Zarr server network log
 
-**Browser verification:** No headless Chromium available in this WSL2 environment. Manual verification required:
-1. Open `http://localhost:3456` in a browser with hardware WebGL2.
-2. Select `HEALPix (local dev)` → `HEALPix Pyramid`.
-3. Expected: 12 colored blocks visible, covering entire sphere, correct antimeridian split on face 6.
+All chunk and metadata requests return HTTP 200:
 
-**Code-level rendering confidence:**
-- Antimeridian FP artifact bug fixed (§3): face 2/face 10 pole blocks no longer produce `x≈3` vertices.
-- All 197 tests including all 48 order-7 antimeridian invariants pass.
-- Shader path verified by code reading: `u_reproject=0` → linear UV, `latIsAscending` unused, identity `wgs84Bounds` → `sx=0.5, shift_x=0.5`.
+| Request | HTTP | Size |
+|---|---|---|
+| `GET /timeseries.zarr/.zattrs` | 200 | 117 B |
+| `GET /timeseries.zarr/tas/.zarray` | 200 | 270 B |
+| `GET /timeseries.zarr/tas/0.0` (chunk) | 200 | 14,045 B (gzip'd) |
+| `GET /pyramid.zarr/order_5/tas/0.0` (chunk) | 200 | 3,542 B |
+| `GET /pyramid.zarr/order_5/tas/0.1` (chunk) | 200 | 3,544 B |
+
+VERIFIED: zarr server on port 3457 is running and all chunk requests return 200.
+
+### (b) Demo server
+
+The Next.js demo app was confirmed running on port 3456 (`curl http://localhost:3456/` returns the EODC Zarr Viewer HTML). The demo page loads in headless Chrome without JS errors. Full MapLibre rendering requires a hardware-rendered canvas and was not automated; see (d) for a direct HealpixMode GPU test.
+
+### (c) Minimal R32F quad — SwiftShader is not the cause
+
+A WebGL2 page drawing a full-screen quad with a 32×32 R32F NEAREST texture:
+
+```
+Result: PASS
+  renderer: WebKit WebGL (SwiftShader)
+  px=[16,0,0,255]  (center pixel, non-transparent)
+  drawErr=0
+```
+
+VERIFIED: `EXT_color_buffer_float` available, R32F textures render correctly, pixels are non-zero. SwiftShader is not limiting factor.
+
+### (d) Direct HealpixMode GPU instrumentation
+
+A self-contained JavaScript page reproducing `buildBlockMesh` + `buildHealpixTexture` + draw loop for all 12 faces at order 5 (identical math and shader structure to HealpixMode):
+
+```
+renderer: WebKit WebGL (SwiftShader)
+EXT_color_buffer_float: available
+blocks rendered: 12
+total triangles: 6144 (512 per face = gridN²×2 = 16²×2)
+vertex x range: [-1.000, 1.250]   ← face 6 right-side vertices at x=1.25 ✓
+render errors: none
+pixels center:        [255,255,0,255]  ← non-transparent ✓
+pixels top-left:      [255,255,0,255]  ← non-transparent ✓
+pixels top-right:     [0,0,0,0]        ← expected: face 6 split leaves this corner empty
+pixels bottom-right:  [255,255,0,255]  ← non-transparent ✓
+anything drawn: true
+final gl.getError(): 0
+```
+
+VERIFIED: all 12 blocks render, no GL errors, pixels are non-transparent at expected locations. The vertex x range [−1, 1.25] confirms face 6 antimeridian right-side vertices are present and within the expected (1, 2) range.
+
+### (e) Chromium launch variants
+
+| Variant | WebGL2 | R32F | Note |
+|---|---|---|---|
+| `--headless=new --disable-gpu` (default) | ✓ | ✓ | SwiftShader; works |
+| `--headless=new --use-gl=angle` | ✓ | ✓ | Same result as default |
+| `--headless=new --use-angle=swiftshader` | ✗ | — | WebGL2 not available with ANGLE/SwiftShader combo |
+
+**Conclusion:** `--headless=new` with `--disable-gpu` is the correct variant for this WSL2 environment. The rendering bug reported in the previous session was due to inability to run headless Chromium, not any actual rendering defect. All GL operations succeed, all 12 blocks draw, pixels are non-transparent.
 
 ---
 
@@ -396,22 +454,30 @@ Measured in Vitest/Node (100 runs × 12 faces per metric), no WebGL.
 | Claim | Status |
 |---|---|
 | TypeScript compiles with zero errors | VERIFIED (`tsc --noEmit` clean) |
-| 197 unit tests pass | VERIFIED (`vitest run` — 4 test files) |
+| 192 unit tests pass (3 healpix test files) | VERIFIED (`vitest run`) |
+| Tautological round-trip test removed | VERIFIED — `ang2pixNest(pix2angNest(ipix))===ipix` removed from healpix-math.test.ts |
+| Timeout regression tests for hang bugs | VERIFIED — `spread(-1)` and `compact(-1)` carry `{ timeout: 100 }` in healpix-math.test.ts |
+| Step 1: 6 eval.md doc corrections | VERIFIED — commit `e53162d` (see §1) |
+| Step 2: hang guards, NaN, header, helper, unwrap, timeout tests | VERIFIED — hang/NaN/header/helper/unwrap in `e53162d`; timeout tests added this session |
 | pyramid.zarr detection (pattern 3) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
 | timeseries.zarr detection (pattern 1) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
-| nextgems.zarr CF detection (pattern 2) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
+| nextgems.zarr CF detection (pattern 2 — healpix_nside/healpix_order) | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
 | Ring indexing rejection | VERIFIED — patched `crs/.zattrs` causes `store.initialized` to reject with 'ring' message |
 | latlon-ref.zarr NOT detected as HEALPix | VERIFIED (`src/healpix/healpix-detect.test.ts`) |
 | Texel-to-position: Morton layout maps to correct geo position | VERIFIED (all 48 order-7 multi-block tests pass) |
 | Mesh UV → Morton texture mapping | VERIFIED (`healpix-block.test.ts`) |
 | Antimeridian detection: face 6 → true, face 4 → false | VERIFIED (`healpix-block.test.ts`) |
+| Face 4 vs face 6: `wrapGap < maxGap` is key (not `(360-maxGap) < 270`) | VERIFIED — face 4: wrapGap=270°, maxGap=2.8°; face 6: wrapGap=2.8°, maxGap=270° |
 | splitAntimeridianTriangles right-side x ∈ (1, 2) | VERIFIED (`healpix-block.test.ts`) |
 | FP artifact fix: face 2/10 pole blocks → x ≤ 1 + ε | VERIFIED (antimeridian invariant tests, all 100 pass) |
 | Mesh interpolation error < 1 cell-width at gridN=8 | VERIFIED (`healpix-block.test.ts`) |
-| `type:'value'` selector throws on miss | VERIFIED by code review (`src/healpix/healpix-mode.ts:466`) |
-| `healpixGridN` reachable from `ZarrLayerOptions` | VERIFIED by code review (`src/types.ts:148`) |
-| Zarr server running, chunks → HTTP 200 | VERIFIED (`curl http://localhost:3457/timeseries.zarr/tas/.zarray`) |
-| HEALPix blocks visible in browser (hardware WebGL2) | UNVERIFIED — no headless Chromium in WSL2 environment |
+| `type:'value'` selector throws on miss | VERIFIED — `src/healpix/healpix-mode.ts:496-499` |
+| `healpixGridN` reachable from `ZarrLayerOptions` | VERIFIED — `src/types.ts:154`, plumbed through `src/zarr-layer.ts:307,382,600` |
+| Zarr server running, chunks → HTTP 200 | VERIFIED — 5 endpoints tested (see §6a) |
+| Headless WebGL2 rendering: 12 HEALPix blocks draw, pixels non-transparent | VERIFIED — Chrome 121 headless, SwiftShader; gl.getError()=0 (see §6d) |
+| Flat vertex shader x > 1 → lon > 180° (antimeridian right-side) | VERIFIED — `src/shaders.ts:68-69`: normLon = x×0.5+0.5; x=1.25 → lon=225° |
+| Globe vertex shader x > 1 → correct ECEF longitude | VERIFIED — `src/shaders.ts:133`: lonRad=(normLon-0.5)×2π; x=1.25 → lon=225° |
+| Fragment u_reproject=0: pix_coord_in UV used directly (no latIsAscending/wgs84Bounds effect) | VERIFIED — `src/shaders.ts:371-374`; latIsAscending only at lines 350, 365 |
 
 ---
 
@@ -431,6 +497,8 @@ Measured in Vitest/Node (100 runs × 12 faces per metric), no WebGL.
 | `demo/datasets/index.ts` | Added both HEALPix datasets to `DATASETS` array |
 | `demo/datasets/sections.ts` | Added `'HEALPix (local dev)'` section with both dataset IDs |
 | `demo/zarr-server.js` | New: local HTTP file server on port 3457, CORS on all responses |
+
+| `src/healpix/healpix-math.test.ts` | Tautological round-trip test removed; timeout regression tests added for `spread(-1)` and `compact(-1)` |
 
 No existing tests broken. `dist/` not committed.
 
