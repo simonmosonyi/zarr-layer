@@ -22,39 +22,44 @@ standard zarr paths — it is inaccessible and not analysed further (VERIFIED).
 
 ## 3.a. Is this HEALPix?
 
-**No.** Every store inspected is a **sparse irregular point dataset**, not a HEALPix
-grid. The data were extracted from the native model grids for the Austria bounding box
-and stored as point time series with explicit latitude/longitude coordinate arrays. VERIFIED.
+**Yes and no.** The stores are **sparse regional subsets of HEALPix grids**, not full
+global HEALPix datasets. VERIFIED (see `docs/healpix-point-cells.md`).
 
-Evidence:
-- Dimension names are `['t', 'pointid']` (main) or `['realization', 'time', 'points']`
-  (gen2), never any of `['cell', 'cells', 'ncells', 'ipix', 'cix']`.
-- Explicit `latitude` and `longitude` float64 arrays accompany every data variable.
-- `pointid`/`points` values are sequential integers 0–(N−1) (gen2) or a permutation
-  of 0–(N−1) (main), not HEALPix nested cell IDs.
-- No `dggs`, `grid_mapping_name`, `healpix_nside`, `healpix_order`, or `multiscales`
-  attributes exist at any group or array level. VERIFIED.
+What is true:
+- Every stored lat/lon coordinate is **exactly a HEALPix NESTED cell centre**, to
+  floating-point precision (maximum deviation < 10⁻¹⁰°). VERIFIED.
+- IFS-FESOM groups and gen2 stores use **order 9** (nside=512, ~12.7 km); ICON and
+  IFS-NEMO groups use **order 10** (nside=1 024, ~6.4 km). VERIFIED.
+- The original HEALPix nested cell ID for each point can be recovered exactly with
+  `ang2pixNest(order, lat, lon)`. VERIFIED.
+- Cell-area sums for the IFS-NEMO and IFS-FESOM groups match Austria's 83 879 km²
+  within 0.3–3 %. VERIFIED.
 
-**Note on the zarr-stores.yml comment "HEALPix H512"**: this refers to the native
-IFS-FESOM land-surface model grid resolution (nside=512, order=9, ~12 km globally),
-not the zarr storage format. The Austria extraction re-indexed the 517 Austrian cells
-as 0–516 and replaced native HEALPix coordinates with explicit lat/lon. INFERRED from
-structure; confirmed by absence of any healpix attrs.
+What is not true:
+- The stores do NOT have a contiguous cell dimension (no `cell`/`ncells`/`ipix` axis).
+- The `pointid`/`points` coordinate values are not HEALPix nested IDs: they are model
+  mesh IDs (ICON), sequential 0…N−1 (IFS-NEMO, gen2), or corrupted indices (_cont).
+- No `dggs`, `grid_mapping_name`, `healpix_nside`, or `multiscales` metadata attributes
+  exist. The HEALPix order must come from configuration, not auto-detection. VERIFIED.
+- HealpixMode requires a full contiguous cell dimension with 12×nside² entries —
+  it cannot load these stores unchanged.
+
+**Note on zarr-stores.yml "HEALPix H512"**: the comment is correct about the native
+IFS-FESOM land-surface grid (nside=512, order=9). The Austria extraction preserved the
+HEALPix cell-centre coordinates as explicit float64 lat/lon arrays; it did not replace
+them with derived values or re-index to sequential IDs.
 
 **Native model grids** (INFERRED from model names and literature):
 - IFS-NEMO: IFS T1279 spectral-Gaussian grid (~9 km)
-- ICON: Icosahedral-hexagonal (ICO) mesh (~5 km)
+- ICON: Icosahedral-hexagonal (ICO) mesh (~5 km), interpolated to HEALPix H1024
 - IFS-FESOM: IFS atmosphere on spectral grid; FESOM2 ocean; land-surface on HEALPix H512
-
-Because the stores are not in HEALPix format, the HEALPix analysis (§3.b–h) is not
-applicable. The remaining sections document what is in the stores and what zarr-layer
-would need to render them at all.
 
 ---
 
-## 3.b. Grid type (not HEALPix)
+## 3.b. Grid type
 
-Scattered points with explicit lat/lon. Per-group point counts (VERIFIED):
+Sparse regional subsets of HEALPix NESTED grids, stored as explicit lat/lon coordinate
+arrays rather than as cell IDs. Per-group point counts (VERIFIED):
 
 | Group | N points | Lon range | Lat range | Model |
 |---|---|---|---|---|
@@ -241,20 +246,17 @@ VERIFIED.
 
 ## 4. What zarr-layer and the explorer must change
 
-This table covers what needs to change to load any of these stores. Priority 1 is
-necessary for anything to work; priorities 2–4 are additive.
-
 | # | What | Why needed | Effort |
 |---|---|---|---|
-| **1** | **New rendering mode: scatter/point** | These stores are sparse point datasets — no raster grid exists. The existing TiledMode, UntiledMode, and HealpixMode all require 2-D or HEALPix raster arrays. A scatter mode would render each point as a coloured circle, or tessellate to Voronoi cells. | Large (new GL mode + vertex pipeline) |
-| **2** | **New ZarrStore detection path for unstructured points** | `_detectHealpix` and `_getPyramidMetadata` both fail silently. Need a fourth `multiscaleType` path that detects `[t, pointid]` / `[realization, time, points]` layouts with auxiliary lat/lon arrays. | Medium |
-| **3** | **Ensemble (realization) dimension selector** | gen2 and vsw stores have a `realization` axis (1–5 members). The current selector supports a single time index; it needs to support picking a realization as well. | Small–Medium |
-| **4** | **Group selector for multi-model store** | The main store has 8 groups (IFS-NEMO/ICON × scenario). The explorer config needs a way to let the user choose the active group (model + scenario combination). | Small (config schema) |
-| **5** | **Rechunked or cached tiles for main store** | Main store time chunks are 24–60 MB each; reading a single time step downloads ~1 GB. Either the data must be rechunked (time-first, all points) or a tile cache must be built server-side. This is a data hosting issue, not a zarr-layer issue. | Large (data re-processing) |
-| **6** | **CORS on objects.eodc.eu** | Without CORS headers, any in-browser zarr read must go through the EODC proxy. The proxy is already implemented; activate it in the zarr-layer dataset config. | Trivial (config) |
-| **7** | **True HEALPix store (global, cell-ID indexed)** | If the goal is to use HealpixMode, the data would need to be re-exported from the native HEALPix model grid with actual nested cell IDs and chunk sizes that are powers of 4, covering the full globe or at least contiguous blocks. The current Austria extracts cannot feed HealpixMode. | Large (upstream data pipeline) |
+| **1** | **HealpixCellsMode** | A new rendering mode for sparse regional HEALPix subsets. Builds one quad per cell from `ang2pixNest` + `blockCornerAngNest`; uploads one R32F texel per cell; reuses the existing colormap/shader path. The HEALPix order and lat/lon array names come from configuration. | Medium |
+| **2** | **`healpixCells` layer option in ZarrLayerOptions** | The stores have no metadata that marks them as HEALPix. The order must be supplied by the caller. | Small |
+| **3** | **Rechunked or cached tiles for main store** | Main store time chunks are 24–60 MB each; reading a single time step downloads ~1 GB. Either the data must be rechunked (time-first, all points) or a tile cache must be built server-side. This is a data hosting issue, not a zarr-layer issue. | Large (data re-processing) |
+| **4** | **Ensemble (realization) dimension selector** | gen2-vsw has a `realization` axis (5 members). The selector needs to support picking a realization. | Small–Medium |
+| **5** | **Group selector for multi-model store** | The main store has 8 groups (IFS-NEMO/ICON × scenario). | Small (config) |
+| **6** | **CORS on objects.eodc.eu** | Without CORS headers, all in-browser reads must go through the EODC proxy. The proxy is already implemented; activate it in the Next.js rewrite config. | Trivial (config) |
 
-**Bottom line**: None of the inspected stores would render with any current zarr-layer
-mode unchanged. The Austria Climate DT stores are unstructured point clouds and require
-either a new scatter rendering mode (priority 1) or rechunking + rasterisation
-(priority 5) before zarr-layer can display them.
+**Bottom line**: The Austria Climate DT stores are sparse regional subsets of HEALPix
+grids. The HEALPix cell geometry can be recovered from the stored lat/lon coordinates
+using `ang2pixNest`, so a new HealpixCellsMode can render them as HEALPix-shaped quads
+with no data re-processing. The main store (order 10) requires rechunking before
+time-step access is practical (§3 above).

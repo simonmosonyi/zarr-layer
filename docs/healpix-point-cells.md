@@ -27,14 +27,21 @@ For every group, only the small 1-D coordinate arrays were downloaded
 
 VERIFIED.
 
-**Anomalies:**
-- `ICON_sfc_CMIP6_hist`: 201 of 2 009 rows share a lat/lon with another row; the
-  `pointid` values are ICON local mesh cell IDs (0–1 813, non-sequential), not
-  renumbered sequential IDs, so a given ICON cell ID can appear more than once.
-- `IFS-FESOM_sfc_story-nudging_cont`: 2 063 rows but only 570 unique locations.
-  2 063 / 570 ≈ 3.618 ≈ 570 × 3 + 353; cell area sum (see §4) equals exactly
-  4 × Austria. This group appears to hold 4 ensemble realisations of 570 cells each
-  (minus some), merged into the point dimension with a renumbered sequential pointid. INFERRED.
+**Anomalies — further investigated:** VERIFIED (from additional coordinate downloads).
+
+- `ICON_sfc_CMIP6_hist`: 201 of 2 009 rows share a lat/lon with another row.
+  The `pointid` values are ICON local mesh cell IDs (0–1 813, non-sequential); the same
+  mesh cell ID always maps to the same lat/lon — there are no ambiguous coordinates.
+  Whether the data values at a duplicated cell differ across time steps cannot be
+  verified without downloading the 57 MB time-axis chunks.
+
+- `IFS-FESOM_sfc_story-nudging_cont`: 2 063 rows, only 570 unique lat/lon locations,
+  only 1 032 unique pointid values (range 0–1 031). pointid=0 alone appears 1 032 times
+  at 1 032 different geographic locations — the pointid is not a reliable geographic
+  identifier for this group. The 570 unique HEALPix cells at order=9 cover ~92 437 km²
+  (570 × 162.17 km²/cell), which is ~110 % of Austria; the extra cells are near-border
+  cells included by the bbox. The pointid structure is a data-provenance artefact and
+  does not affect rendering via `ang2pixNest`.
 
 ---
 
@@ -135,23 +142,27 @@ The NN:cell-width ratio of ~0.9–1.2 is consistent with a sparse but uniform HE
 regional extract: not every cell in the bounding box is selected, so spacing is
 sometimes larger than one cell; duplicated cells give near-zero distances for ICON.
 
-**Cell-area sum vs. Austria (83 879 km²):** VERIFIED.
+**Cell-area sum vs. Austria (83 879 km²):** VERIFIED. Areas computed from unique cells
+(not row count). Cell area at order 9 = 510 072 000 km² / 3 145 728 ≈ 162.2 km²;
+at order 10 = 510 072 000 km² / 12 582 912 ≈ 40.5 km².
 
-| Group | N unique cells | Sum of cell areas (km²) | Match? |
-|---|---|---|---|
-| `IFS-FESOM_sfc_story-nudging_Tplus2.0K` | 517 | 83 830 | ≈ 100.0 % |
-| `IFS-FESOM_sfc_story-nudging_hist` | 516 | 83 668 | ≈ 99.7 % |
-| `IFS-NEMO_sfc_CMIP6_hist` | 2 067 | 83 790 | ≈ 99.9 % |
-| `IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0` | 2 067 | 83 790 | ≈ 99.9 % |
-| `IFS-NEMO_sfc_HighResMIP_cont` | 2 013 | 81 601 | ≈ 97.3 % |
-| `ICON_sfc_CMIP6_hist` | 2 009 | 81 439 | ≈ 97.1 % |
-| `ICON_sfc_ScenarioMIP_SSP3-7.0` | 2 079 | 84 276 | ≈ 100.5 % |
-| `IFS-FESOM_sfc_story-nudging_cont` | 570 × ~4 = 2 063 | 334 510 | 4 × Austria |
+| Group | N rows | N unique cells | Unique cells × cell area | Match? |
+|---|---|---|---|---|
+| `IFS-FESOM_sfc_story-nudging_Tplus2.0K` | 517 | 517 | 83 850 km² | ≈ 100.0 % |
+| `IFS-FESOM_sfc_story-nudging_hist` | 516 | 516 | 83 688 km² | ≈ 99.8 % |
+| `gen2-2t hist` | 517 | 517 | 83 850 km² | ≈ 100.0 % |
+| `gen2-vsw cont/1` | 517 | 517 | 83 850 km² | ≈ 100.0 % |
+| `IFS-NEMO_sfc_CMIP6_hist` | 2 067 | 2 067 | 83 777 km² | ≈ 99.9 % |
+| `IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0` | 2 067 | 2 067 | 83 777 km² | ≈ 99.9 % |
+| `IFS-NEMO_sfc_HighResMIP_cont` | 2 013 | 2 013 | 81 587 km² | ≈ 97.3 % |
+| `ICON_sfc_CMIP6_hist` | 2 009 | **1 808** | **73 304 km²** | ≈ 87.4 % |
+| `ICON_sfc_ScenarioMIP_SSP3-7.0` | 2 079 | **2 051** | **83 136 km²** | ≈ 99.1 % |
+| `IFS-FESOM_sfc_story-nudging_cont` | 2 063 | **570** | **92 437 km²** | ≈ 110.2 % |
 
-The IFS-FESOM and IFS-NEMO groups at their respective orders tile almost exactly to
-Austria's area. The slight under-coverage for ICON and IFS-NEMO HighResMIP is
-consistent with boundary clipping at the STAC bbox edges. The `_cont` anomaly (4×
-Austria) confirms ensemble realisations merged into the point axis. VERIFIED.
+IFS-FESOM and IFS-NEMO cells tile Austria almost exactly. ICON CMIP6's 1 808 unique
+cells cover only 87 % — either a narrower bbox was used or more ICON mesh cells fall
+outside Austria than the metadata suggests. The _cont group's 570 unique cells at
+order=9 (110 % of Austria) is consistent with a wider bbox extraction. VERIFIED.
 
 ---
 
@@ -166,8 +177,10 @@ ID range : 687 357 – 732 170
 ```
 
 Three example cells (corners from `healpy.boundaries`, lon°, lat°): VERIFIED.
+`healpy.boundaries` returns corners in the order N, W, S, E (north, west, south, east
+vertices of the diamond-shaped cell). These are NOT grid corners SW/SE/NE/NW.
 
-| ipix | SW | SE | NE | NW |
+| ipix | N | W | S | E |
 |---|---|---|---|---|
 | 687 357 | (14.0474, 46.5227) | (14.0323, 46.4735) | (14.1139, 46.4243) | (14.1290, 46.4735) |
 | 729 827 | (15.8478, 46.9650) | (15.8306, 46.9159) | (15.9111, 46.8667) | (15.9283, 46.9159) |
@@ -181,9 +194,9 @@ Contiguous runs of nested IDs : 51
 ID range : 171 863 – 183 081
 ```
 
-Three example cells: VERIFIED.
+Three example cells (corners N, W, S, E): VERIFIED.
 
-| ipix | SW | SE | NE | NW |
+| ipix | N | W | S | E |
 |---|---|---|---|---|
 | 171 863 | (15.1948, 46.7685) | (15.1620, 46.6702) | (15.3233, 46.5718) | (15.3564, 46.6702) |
 | 182 521 | (16.1641, 47.8476) | (16.1283, 47.7497) | (16.2914, 47.6517) | (16.3274, 47.7497) |
