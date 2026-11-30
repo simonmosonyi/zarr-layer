@@ -152,6 +152,29 @@ export interface ZarrLayerOptions {
    * Only applies to HEALPix datasets.
    */
   healpixGridN?: number
+  /**
+   * Render a sparse regional HEALPix subset whose cells are stored as explicit
+   * lat/lon coordinate arrays (e.g. DestinE ClimateDT Austria groups).
+   *
+   * When set, HealpixCellsMode is used instead of auto-detecting the mode from
+   * store metadata (which these stores lack). The HEALPix order is required
+   * because the stores contain no grid metadata.
+   *
+   * @example
+   * ```ts
+   * healpixCells: { order: 9, group: 'IFS-FESOM_sfc_story-nudging_hist' }
+   * ```
+   */
+  healpixCells?: {
+    /** HEALPix refinement level (nside = 2^order). Required. */
+    order: number
+    /** Name of the latitude coordinate array. Default: 'latitude'. */
+    latName?: string
+    /** Name of the longitude coordinate array. Default: 'longitude'. */
+    lonName?: string
+    /** Zarr group path prefix (e.g. 'IFS-FESOM_sfc_story-nudging_hist'). */
+    group?: string
+  }
 }
 
 export type CRS =
