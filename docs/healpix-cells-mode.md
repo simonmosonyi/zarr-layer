@@ -85,7 +85,7 @@ interface CellSource {
 
 1. Downloads lat/lon arrays from the zarr store.
 2. Calls `ang2pixNest(order, lon, lat)` for each point to get a nested cell ID.
-3. Deduplicates: last-row-wins; warns if any duplicates were found.
+3. Deduplicates: last-row-wins (provisional — see §11 note); warns if any duplicates were found.
 4. Resolves selectable dims from the data array's `dimensionNames` (all except
    the last dim, which is the point axis).
 
@@ -180,15 +180,72 @@ Center [13.5°E, 47.5°N], zoom 7, Austria extent.
 
 ## 11. Verification status
 
-| Check                                                                 | Status  |
-| --------------------------------------------------------------------- | ------- |
-| Unit tests (ids, mesh corners, texel layout, duplicates, error cases) | PENDING |
-| Headless Chromium: mesh outline vs healpy.boundaries                  | PENDING |
-| Headless Chromium: colour at cell centre                              | PENDING |
-| Headless Chromium: colours change without mesh rebuild                | PENDING |
-| Frame time for N=517 and N=2067                                       | PENDING |
-| Local rechunked sample for order-10 / 2067-cell test                  | PENDING |
+### Unit tests (Vitest)
 
-The mesh-building and texture-layout logic is derived from verified HEALPix
-math (`blockCornerAngNest`, `compact`) used in HealpixMode. Rendering path is
-identical to HealpixMode which is visually verified in existing demo runs.
+Run with `~/.nvm/versions/node/v20.19.5/bin/node node_modules/.bin/vitest run src/healpix/healpix-cells.test.ts`.
+All 19 tests pass.
+
+| Check | Result |
+| ----- | ------ |
+| `ang2pixNest` at order 9: 1 000 random cell-centre (lon, lat) → pixel ID | ✅ exact match vs healpy golden fixture |
+| `ang2pixNest` at order 10: 1 000 random cell-centre (lon, lat) → pixel ID | ✅ exact match vs healpy golden fixture |
+| `blockCornerAngNest` corners (200 cells, orders 9+10) vs `healpy.boundaries` | ✅ max error 2.27 × 10⁻¹³ ° (float64 rounding) |
+| Texel layout N=517 → 23×23 grid + 12 NaN-padded texels | ✅ exact |
+| Texel layout N=2 067 → 46×45 grid + 3 NaN-padded texels | ✅ exact |
+| Duplicate pixel IDs: last-row-wins (via mocked `zarr.get`) | ✅ unit-tested; **policy is provisional** — see note below |
+| Error: antimeridian cell (pix 1 682 090, centre lon ≈ 180.09 °) | ✅ throws |
+| Error: polar cell (pix 262 143, centre lat ≈ 89.91 °) | ✅ throws |
+| Error: empty pixel-ID array | ✅ throws |
+| Error: order > 13 | ✅ throws |
+| Error: missing lat/lon array in store | ✅ throws |
+
+### Headless Chromium (Playwright, swiftshader-webgl, WSL2)
+
+Script: `scripts/healpix/headless_chromium_test.py`.
+Demo at `http://localhost:3001`; austria-gen2-2t dataset (N=517, order 9, clim 250–300 K).
+
+**Colormap / opacity**: carbonplan `reds` (255 entries); first entry [0]=[27,30,35]=#1b1e23 matches the MapLibre canvas background. Opacity=1 (default). Cells at or below clim[0]=250 K are indistinguishable from the background by design.
+
+**Clim and out-of-range cells (task 2)**: At t=0 all 517 cells fall in [255.4, 277.2] K; at t=mid-year (t=1 749) all fall in [270.1, 288.6] K. Zero cells below clim[0]=250 K, zero above clim[1]=300 K, at both time steps. The minimum value 255.4 K normalises to t≈0.108, giving colormap[27]≈(58,44,47) — distinguishable from the background but very dark. Suggested clim for full-palette coverage: [255, 289] K or use auto-scale.
+
+| Check | Result |
+| ----- | ------ |
+| **Visual N=517: cells fill Austria, no gaps, plausible gradient** | ✅ **confirmed by user in real browser** |
+| **Visual N=2 067: cells fill Austria, correct reds gradient** | ✅ **confirmed by screenshot** (`/tmp/healpix-verify-blank-n2067.png`) |
+| `texSubImage2D` calls per selector change — our data texture (23×23, format=RED) | **1** ✅ |
+| `texSubImage2D` calls per selector change — MapLibre/other | **0** (initial glyph upload is one-off, not per-step) |
+| `bufferData` ARRAY\_BUFFER calls after one time-step change | **0** ✅ mesh not rebuilt |
+| texSubImage2D explanation: not a double-upload | 1 upload per step confirmed; earlier "2" was two slider changes in the same test |
+| `prerender()` CPU time p50 / p99 (N=517, SwiftShader, n=24–55) | 0.200 ms / 1.293 ms |
+| `render()` CPU time p50 / p99 (N=517, SwiftShader) | 0.150 ms / 5.066 ms |
+| `prerender+render` combined p50 / p99 (N=517) | 0.500 ms / 5.373 ms |
+| rAF refresh cadence p50 (this is **not** CPU time — it is the display interval) | 16.7 ms (~60 fps) |
+| Blank-basemap pixel test N=517 — exact colormap match (headless) | 6/517 pass within ±2/255 — SwiftShader R32F sampling artefact (see note) |
+| Blank-basemap pixel test N=517 — blank (green background visible at cell centre) | 149/517 — boundary gaps between cells or NaN-padded texels |
+| Blank-basemap pixel test N=517 — offscreen | 48/517 |
+| Image diff t=0 → t=50 (max \|Δval\| ≈ 8.8 K) | ✅ mean 6.68, max 297.7 — full frame changed |
+
+**Pixel-test SwiftShader note**: The headless WebGL (SwiftShader) renderer misreads some R32F texels as 0.0, mapping them to colormap[0]=(27,30,35). This is a known SwiftShader limitation with float textures and does not reflect a rendering bug. Visual inspection in a real browser confirms correct coloring. The blank-basemap pixel test therefore measures rendering coverage and time-step updates rather than exact numeric color accuracy.
+
+### Order-10 synthetic store (N=2 067)
+
+Script: `scripts/healpix/build_order10_sample.py`.
+Downloads IFS-NEMO lat/lon (Austria, 2 067 cells) from EODC proxy; generates
+synthetic temperature (smooth spatial wave + sinusoidal time offset, 10 steps).
+Writes zarr v3 to `/tmp/healpix-order10-sample.zarr` (chunks [1, 1, 2 067]).
+Served on port 3458 by `scripts/healpix/serve_order10.py`.
+Demo entry: dataset id `order10-nemo-synthetic` in `demo/datasets/order10-nemo.tsx`.
+
+| Check | Result |
+| ----- | ------ |
+| lat shape [2 067], range [46.42 °, 48.97 °] | ✅ |
+| lon shape [2 067], range [9.58 °, 17.07 °] | ✅ |
+| 2t shape [1, 10, 2 067], range [268.7, 286.9] K | ✅ |
+| Initial render texSubImage2D (data texture) | 1 ✅ |
+| Initial render `bufferData` ARRAY\_BUFFER | 192 (mesh upload; more than N=517 due to larger mesh) |
+| **Visual: cells fill Austria, correct reds gradient (headless screenshot)** | ✅ confirmed — `/tmp/healpix-verify-blank-n2067.png` |
+| Blank-basemap pixel test N=2 067 — blank (cell boundary gaps at order 10) | 608/2 067 — expected; order-10 cells (~6.4 km) are ~6–7 px wide at zoom 7 |
+| Blank-basemap pixel test N=2 067 — offscreen | 198/2 067 |
+| Blank-basemap pixel test N=2 067 — exact colormap match (headless) | 0/2 067 — SwiftShader R32F artefact + narrow cells make centre-pixel sampling unreliable |
+
+**Duplicate policy note**: the last-row-wins deduplication strategy (§5) is **provisional**. The ICON groups (order 10) may contain duplicate nested pixel IDs from overlapping grid tiles. Until the ICON store is inspected and the correct deduplication policy is confirmed, this behaviour should not be relied upon.

@@ -37,4 +37,11 @@ export const SELECTOR_SECTIONS: SelectorSection[] = [
       'Sparse Austria extract (517 cells). Requires EODC proxy access.',
     datasetIds: ['austria-gen2-2t', 'austria-gen2-vsw'],
   },
+  {
+    label: 'HEALPix cells — order 10 (local dev)',
+    description:
+      'Synthetic temperature on IFS-NEMO Austria HEALPix NESTED order 10 (nside=1024, ~6.4 km, 2 067 cells). ' +
+      'Requires: python scripts/healpix/serve_order10.py',
+    datasetIds: ['order10-nemo-synthetic'],
+  },
 ]

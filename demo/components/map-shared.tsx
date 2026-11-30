@@ -199,6 +199,7 @@ export const useMapLayer = (map: MapInstance | null, isMapLoaded: boolean) => {
       }
 
       const layer = new ZarrLayer(options)
+      ;(window as any).__zarrlayer = layer  // headless test access
       let beforeId: string | undefined
       try {
         beforeId = mapLibreConfig.getLayerBeforeId(map)
@@ -441,6 +442,7 @@ export const Map = () => {
       setMap(newMap)
       setIsMapLoaded(true)
       setMapInstance(newMap)
+      ;(window as any).__map = newMap  // headless test access
     })
 
     return () => {
