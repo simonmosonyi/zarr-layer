@@ -476,9 +476,9 @@ export class ZarrStore {
     return handle
   }
 
-  private isConsolidatedStore(store: ZarrStoreType | null): store is {
-    contents(): { path: `/${string}`; kind: 'array' | 'group' }[]
-  } {
+  private isConsolidatedStore(
+    store: ZarrStoreType | null
+  ): store is zarr.Listable<zarr.FetchStore> {
     return (
       store !== null &&
       typeof (store as { contents?: unknown }).contents === 'function'
@@ -626,6 +626,14 @@ export class ZarrStore {
       this.xyLimits = { xMin: west, xMax: east, yMin: south, yMax: north }
     }
 
+    // HEALPix: always global extent, no lat/lon coordinate arrays to read
+    if (this.multiscaleType === 'healpix') {
+      if (!this.xyLimits) {
+        this.xyLimits = { xMin: -180, xMax: 180, yMin: -90, yMax: 90 }
+      }
+      return
+    }
+
     // Tiled pyramids: use standard global extent if no explicit bounds
     if (this.multiscaleType === 'tiled') {
       if (!this.xyLimits) {
@@ -665,7 +673,10 @@ export class ZarrStore {
         const store = this.store
         if (!this.isConsolidatedStore(store)) return null
 
-        const entries = store.contents()
+        const entries = store.contents() as {
+          path: `/${string}`
+          kind: 'array' | 'group'
+        }[]
         // Find all array entries whose path ends with the dimension name
         const matchingPaths = entries
           .filter(
@@ -871,7 +882,7 @@ export class ZarrStore {
       if (!Number.isFinite(order) || order < 0) {
         throw new Error(
           `HealpixMode: root dggs.refinement_level is missing or invalid ` +
-          `(got ${String(rootDggs?.refinement_level)}).`
+            `(got ${String(rootDggs?.refinement_level)}).`
         )
       }
       this._setHealpixSingle(order)
@@ -886,7 +897,9 @@ export class ZarrStore {
       for (const entry of entries) {
         if (entry.kind !== 'array') continue
         try {
-          const arr = await openFunc(this.root.resolve(entry.path.slice(1)), { kind: 'array' })
+          const arr = await openFunc(this.root.resolve(entry.path.slice(1)), {
+            kind: 'array',
+          })
           const attrs = arr.attrs as Record<string, unknown> | undefined
           if (attrs?.grid_mapping_name !== 'healpix') continue
 
@@ -894,12 +907,16 @@ export class ZarrStore {
           if (healpixOrder === 'ring') {
             throw new Error(
               `HealpixMode: healpix_order="ring" detected in CRS variable '${entry.path}'. ` +
-              'Only NESTED indexing is supported. Re-encode the data with hp.reorder(arr, r2n=True).'
+                'Only NESTED indexing is supported. Re-encode the data with hp.reorder(arr, r2n=True).'
             )
           }
 
           const nside = Number(attrs?.healpix_nside ?? NaN)
-          if (!Number.isFinite(nside) || nside <= 0 || (nside & (nside - 1)) !== 0) {
+          if (
+            !Number.isFinite(nside) ||
+            nside <= 0 ||
+            (nside & (nside - 1)) !== 0
+          ) {
             throw new Error(
               `HealpixMode: healpix_nside is missing or not a power of 2 in CRS variable '${entry.path}'.`
             )
@@ -913,7 +930,8 @@ export class ZarrStore {
           this._setHealpixSingle(order)
           return true
         } catch (e) {
-          if ((e as { message?: string }).message?.startsWith('HealpixMode:')) throw e
+          if ((e as { message?: string }).message?.startsWith('HealpixMode:'))
+            throw e
           // skip arrays that fail to open (not a healpix CRS variable)
         }
       }
@@ -930,8 +948,9 @@ export class ZarrStore {
     try {
       const levelLoc = this.root.resolve(firstEntry.asset)
       const levelGroup = await openFunc(levelLoc, { kind: 'group' })
-      const dggs = (levelGroup.attrs as Record<string, unknown>)
-        ?.dggs as Record<string, unknown> | undefined
+      const dggs = (levelGroup.attrs as Record<string, unknown>)?.dggs as
+        | Record<string, unknown>
+        | undefined
       if (dggs?.name !== 'healpix') return false
     } catch {
       return false

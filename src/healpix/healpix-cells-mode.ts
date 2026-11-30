@@ -22,25 +22,18 @@
 
 import type { ZarrMode, RenderContext } from '../zarr-mode'
 import type { ZarrRenderer } from '../zarr-renderer'
-import type { CRS, LoadingStateCallback, MapLike, NormalizedSelector } from '../types'
+import type {
+  CRS,
+  LoadingStateCallback,
+  MapLike,
+  NormalizedSelector,
+} from '../types'
 import type { XYLimits } from '../map-utils'
 import type { RenderableRegion } from '../renderable-region'
 import { renderRegion } from '../renderable-region'
-import {
-  normalizeLon180,
-  encodeAbsoluteWgs84,
-} from '../mesh-reprojector'
-import {
-  compact,
-  blockCornerAngNest,
-  unwrapLonAround,
-} from './healpix-math'
-import {
-  detectOrder,
-  type CellSource,
-  type PointCentresConfig,
-  PointCentresSource,
-} from './cell-sources'
+import { normalizeLon180, encodeAbsoluteWgs84 } from '../mesh-reprojector'
+import { compact, blockCornerAngNest, unwrapLonAround } from './healpix-math'
+import { type PointCentresConfig, PointCentresSource } from './cell-sources'
 import type { ZarrStore } from '../zarr-store'
 
 // ---------------------------------------------------------------------------
@@ -137,15 +130,18 @@ function buildCellsMesh(
       const lonN = normalizeLon180(lon)
       if (lonN > 170 || lonN < -170) {
         throw new Error(
-          `HealpixCellsMode: cell ${id} (face ${face}) has a vertex at lon=${lon.toFixed(2)}° ` +
+          `HealpixCellsMode: cell ${id} (face ${face}) has a vertex at lon=${lon.toFixed(
+            2
+          )}° ` +
             `which is within 10° of the antimeridian. ` +
             `Only regional (non-antimeridian-crossing) datasets are supported.`
         )
       }
       if (Math.abs(lat) > 88) {
         throw new Error(
-          `HealpixCellsMode: cell ${id} has a vertex at lat=${lat.toFixed(2)}° ` +
-            `which is within 2° of a pole. Polar cells are not supported.`
+          `HealpixCellsMode: cell ${id} has a vertex at lat=${lat.toFixed(
+            2
+          )}° ` + `which is within 2° of a pole. Polar cells are not supported.`
         )
       }
 
@@ -209,7 +205,17 @@ function createTexture(
   const tex = gl.createTexture()!
   gl.activeTexture(gl.TEXTURE0)
   gl.bindTexture(gl.TEXTURE_2D, tex)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, width, height, 0, gl.RED, gl.FLOAT, data)
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R32F,
+    width,
+    height,
+    0,
+    gl.RED,
+    gl.FLOAT,
+    data
+  )
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -230,7 +236,7 @@ export class HealpixCellsMode implements ZarrMode {
   private loadingCallback: LoadingStateCallback | undefined
 
   // CPU-side mesh built in initialize(), uploaded in update()
-  private rawPositions: Float64Array | null = null
+  private rawPositions: Float32Array | null = null
   private uvCoords: Float32Array | null = null
   private meshIndices: Uint32Array | null = null
   private texWidth = 0
@@ -264,13 +270,6 @@ export class HealpixCellsMode implements ZarrMode {
     const src = new PointCentresSource(this.store, this.variable, this.config)
     await src.initialize()
     if (signal?.aborted) return
-
-    // Sanity-check the detected order against config
-    const detectedOrder = detectOrder(
-      src.ids.map((_id, _k) => 0) as unknown as ArrayLike<number>,
-      src.ids as unknown as ArrayLike<number>
-    )
-    // (detectOrder needs lat/lon, not ids — skip active check; warn if mismatch found in tests)
 
     // Build mesh (CPU)
     const { rawPositions, uvCoords, indices, texWidth, texHeight } =
@@ -354,7 +353,15 @@ export class HealpixCellsMode implements ZarrMode {
       bandTexturesConfigured: new Set(),
     }
 
-    return { texture, vertexBuffer, uvBuffer, indexBuffer, region, texWidth: this.texWidth, texHeight: this.texHeight }
+    return {
+      texture,
+      vertexBuffer,
+      uvBuffer,
+      indexBuffer,
+      region,
+      texWidth: this.texWidth,
+      texHeight: this.texHeight,
+    }
   }
 
   private _uploadTexData(gl: WebGL2RenderingContext, data: Float32Array): void {
@@ -434,7 +441,11 @@ export class HealpixCellsMode implements ZarrMode {
       throw e
     } finally {
       if (this.selectorVersion === version) {
-        this.loadingCallback?.({ loading: false, metadata: false, chunks: false })
+        this.loadingCallback?.({
+          loading: false,
+          metadata: false,
+          chunks: false,
+        })
       }
     }
   }
@@ -476,19 +487,6 @@ export class HealpixCellsMode implements ZarrMode {
 
   getLevels(): string[] {
     return []
-  }
-
-  /**
-   * Query the data value for a point. Derives the HEALPix cell ID from (lon, lat)
-   * and looks up the last value read for that cell.
-   */
-  queryData(
-    _geometry: unknown,
-    _selector?: unknown,
-    _options?: unknown
-  ): Promise<unknown> {
-    // Minimal stub — point queries via ang2pixNest and idMap can be added later.
-    return Promise.resolve({ type: 'point', value: null })
   }
 
   /**
