@@ -30,4 +30,11 @@ export const SELECTOR_SECTIONS: SelectorSection[] = [
       'Requires the local zarr dev server: node demo/zarr-server.js',
     datasetIds: ['healpix-pyramid', 'healpix-latlon-ref'],
   },
+  {
+    label: 'DestinE ClimateDT Austria (HEALPix cells)',
+    description:
+      'DestinE Climate DT gen2 datasets on IFS-FESOM land-surface grid (HEALPix NESTED order 9, ~12.7 km). ' +
+      'Sparse Austria extract (517 cells). Requires EODC proxy access.',
+    datasetIds: ['austria-gen2-2t', 'austria-gen2-vsw'],
+  },
 ]

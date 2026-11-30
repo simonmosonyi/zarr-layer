@@ -176,6 +176,10 @@ export const useMapLayer = (map: MapInstance | null, isMapLoaded: boolean) => {
         options.store = await datasetModule.store
       }
 
+      if (datasetModule.healpixCells) {
+        options.healpixCells = datasetModule.healpixCells
+      }
+
       if (cancelled) return
 
       const latestState = useAppStore.getState()

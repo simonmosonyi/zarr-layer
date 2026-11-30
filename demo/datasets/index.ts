@@ -3,6 +3,7 @@ import inca from './inca'
 import spartacus from './spartacus'
 import s1Ard from './s1-ard'
 import { healpixPyramid, healpixLatLonRef } from './healpix'
+import { austriaGen2Temp, austriaGen2Vsw } from './austria-gen2'
 import type { Dataset } from './types'
 
 export const DATASETS: Dataset<any>[] = [
@@ -12,6 +13,8 @@ export const DATASETS: Dataset<any>[] = [
   s1Ard,
   healpixPyramid,
   healpixLatLonRef,
+  austriaGen2Temp,
+  austriaGen2Vsw,
 ]
 
 export const DATASET_MAP = Object.fromEntries(
