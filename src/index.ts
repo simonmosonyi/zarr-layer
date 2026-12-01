@@ -8,6 +8,8 @@ export type {
   Selector,
   TransformRequest,
   RequestParameters,
+  QueryCapabilities,
+  HealpixCellsOptions,
 } from './types'
 
 // Query interface exports

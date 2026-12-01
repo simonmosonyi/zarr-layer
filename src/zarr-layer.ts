@@ -990,6 +990,24 @@ export class ZarrLayer {
     this.invalidate()
   }
 
+  getBounds(): [number, number, number, number] | null {
+    return this.mode?.getBounds?.() ?? null
+  }
+
+  getQueryCapabilities(): {
+    point: boolean
+    timeSeries: boolean
+    timeMean: boolean
+  } {
+    return (
+      this.mode?.getQueryCapabilities?.() ?? {
+        point: true,
+        timeSeries: true,
+        timeMean: true,
+      }
+    )
+  }
+
   async computeTimeMean(options?: {
     timeDimension?: string
     start?: number

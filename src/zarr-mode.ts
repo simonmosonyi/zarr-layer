@@ -148,4 +148,21 @@ export interface ZarrMode {
     }
   }): Promise<TimeMeanResult>
   setTimeMeanData?(result: TimeMeanResult | null): void
+
+  // Capability / extent reporting (optional — defaults applied in ZarrLayer)
+  /**
+   * Which queries this mode supports. Modes that do not implement a query
+   * return false for that capability; ZarrLayer.getQueryCapabilities() aggregates.
+   * Default (when method is absent): all three are true.
+   */
+  getQueryCapabilities?(): {
+    point: boolean
+    timeSeries: boolean
+    timeMean: boolean
+  }
+  /**
+   * Geographic extent of the rendered data: [minLon, minLat, maxLon, maxLat].
+   * Returns null when no extent is available (e.g. global raster modes).
+   */
+  getBounds?(): [number, number, number, number] | null
 }

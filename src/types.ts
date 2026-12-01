@@ -3,6 +3,31 @@ import * as zarr from 'zarrita'
 /** Bounds tuple: [xMin, yMin, xMax, yMax] */
 export type Bounds = [number, number, number, number]
 
+/**
+ * Which queries a ZarrLayer supports for the current dataset.
+ * When a capability is false, do not call the corresponding query method.
+ */
+export type QueryCapabilities = {
+  point: boolean
+  timeSeries: boolean
+  timeMean: boolean
+}
+
+/**
+ * Options for the HealpixCellsMode (sparse regional HEALPix subset).
+ * Passed as `healpixCells` in ZarrLayerOptions.
+ */
+export type HealpixCellsOptions = {
+  /** HEALPix refinement level (nside = 2^order). Required. */
+  order: number
+  /** Name of the latitude coordinate array. Default: 'latitude'. */
+  latName?: string
+  /** Name of the longitude coordinate array. Default: 'longitude'. */
+  lonName?: string
+  /** Zarr group path prefix. */
+  group?: string
+}
+
 export interface RequestParameters extends Omit<RequestInit, 'headers'> {
   url: string
   headers?: { [key: string]: string }
@@ -165,16 +190,7 @@ export interface ZarrLayerOptions {
    * healpixCells: { order: 9, group: 'IFS-FESOM_sfc_story-nudging_hist' }
    * ```
    */
-  healpixCells?: {
-    /** HEALPix refinement level (nside = 2^order). Required. */
-    order: number
-    /** Name of the latitude coordinate array. Default: 'latitude'. */
-    latName?: string
-    /** Name of the longitude coordinate array. Default: 'longitude'. */
-    lonName?: string
-    /** Zarr group path prefix (e.g. 'IFS-FESOM_sfc_story-nudging_hist'). */
-    group?: string
-  }
+  healpixCells?: HealpixCellsOptions
 }
 
 export type CRS =

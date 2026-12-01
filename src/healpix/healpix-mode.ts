@@ -16,7 +16,12 @@ import * as zarr from 'zarrita'
 import type { ZarrMode, RenderContext } from '../zarr-mode'
 import type { ZarrRenderer } from '../zarr-renderer'
 import type { ZarrStore } from '../zarr-store'
-import type { CRS, LoadingStateCallback, MapLike, NormalizedSelector } from '../types'
+import type {
+  CRS,
+  LoadingStateCallback,
+  MapLike,
+  NormalizedSelector,
+} from '../types'
 import type { XYLimits } from '../map-utils'
 import type { RenderableRegion } from '../renderable-region'
 import { renderRegion } from '../renderable-region'
@@ -46,7 +51,8 @@ function detectAntimeridian(rawLons: number[]): {
   maxLon: number
 } {
   const lons = rawLons.map(normalizeLon180).sort((a, b) => a - b)
-  if (lons.length === 0) return { crossesAntimeridian: false, minLon: -180, maxLon: 180 }
+  if (lons.length === 0)
+    return { crossesAntimeridian: false, minLon: -180, maxLon: 180 }
 
   let minLon = lons[0]
   let maxLon = lons[lons.length - 1]
@@ -58,7 +64,10 @@ function detectAntimeridian(rawLons: number[]): {
     let gapEndIdx = 0
     for (let i = 0; i < lons.length - 1; i++) {
       const gap = lons[i + 1] - lons[i]
-      if (gap > maxGap) { maxGap = gap; gapEndIdx = i + 1 }
+      if (gap > maxGap) {
+        maxGap = gap
+        gapEndIdx = i + 1
+      }
     }
     const wrapGap = lons[0] + 360 - lons[lons.length - 1]
     // Use (360 - maxGap) as the true arc covered by data, not lonCoverage.
@@ -69,7 +78,7 @@ function detectAntimeridian(rawLons: number[]): {
     // normalizeLon180 maps to ≈ +180° instead of −180°. This creates a spurious
     // large gap ending near +180°. Genuine antimeridian crossings start their
     // positive-side data well below 180° (around 90°–150° for face 6).
-    if (wrapGap < maxGap && (360 - maxGap) < 270 && lons[gapEndIdx] < 170) {
+    if (wrapGap < maxGap && 360 - maxGap < 270 && lons[gapEndIdx] < 170) {
       crossesAntimeridian = true
       minLon = lons[gapEndIdx]
       maxLon = lons[gapEndIdx - 1]
@@ -116,7 +125,15 @@ export function buildBlockMesh(
     for (let i = 0; i <= gridN; i++) {
       const u = i / gridN
       const v = j / gridN
-      const [lon, lat] = blockCornerAngNest(order, face, x0, y0, blockSize, u, v)
+      const [lon, lat] = blockCornerAngNest(
+        order,
+        face,
+        x0,
+        y0,
+        blockSize,
+        u,
+        v
+      )
       const idx = j * (gridN + 1) + i
       rawPositions[idx * 2] = lon
       rawPositions[idx * 2 + 1] = lat
@@ -136,8 +153,12 @@ export function buildBlockMesh(
       const tr = tl + 1
       const bl = tl + (gridN + 1)
       const br = bl + 1
-      rawIndices[idx++] = tl; rawIndices[idx++] = bl; rawIndices[idx++] = tr
-      rawIndices[idx++] = tr; rawIndices[idx++] = bl; rawIndices[idx++] = br
+      rawIndices[idx++] = tl
+      rawIndices[idx++] = bl
+      rawIndices[idx++] = tr
+      rawIndices[idx++] = tr
+      rawIndices[idx++] = bl
+      rawIndices[idx++] = br
     }
   }
 
@@ -145,11 +166,17 @@ export function buildBlockMesh(
 
   // splitAntimeridianTriangles normalises lons internally; it handles any lon range.
   const splitResult = splitAntimeridianTriangles(
-    rawPositions, rawTexCoords, rawIndices,
-    crossesAntimeridian || (Math.max(...rawLons) - Math.min(...rawLons) >= 180)
+    rawPositions,
+    rawTexCoords,
+    rawIndices,
+    crossesAntimeridian || Math.max(...rawLons) - Math.min(...rawLons) >= 180
   )
 
-  const positions = encodeAbsoluteWgs84(splitResult.positions, minLon, crossesAntimeridian)
+  const positions = encodeAbsoluteWgs84(
+    splitResult.positions,
+    minLon,
+    crossesAntimeridian
+  )
   // Identity bounds: shader maps [-1,1] → [0,1] via vertex * 0.5 + 0.5
   const wgs84Bounds = { lon0: 0, lat0: 0, lon1: 1, lat1: 1 }
 
@@ -196,7 +223,17 @@ function uploadTexture(
   const tex = gl.createTexture()!
   gl.activeTexture(gl.TEXTURE0)
   gl.bindTexture(gl.TEXTURE_2D, tex)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, size, size, 0, gl.RED, gl.FLOAT, data)
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R32F,
+    size,
+    size,
+    0,
+    gl.RED,
+    gl.FLOAT,
+    data
+  )
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -273,11 +310,14 @@ export class HealpixMode implements ZarrMode {
     // Orders > 13 are rejected (nside > 8192, 12*4^13 ≈ 800M cells — impractical).
     const meta = store.healpixMeta
     const eligible = meta ? meta.orders.filter((o) => o <= 5 && o <= 13) : []
-    this.order = eligible.length > 0 ? Math.max(...eligible) : (meta?.orders[0] ?? 5)
+    this.order =
+      eligible.length > 0 ? Math.max(...eligible) : meta?.orders[0] ?? 5
     if (this.order > 13) {
       throw new Error(
         `HealpixMode: order ${this.order} exceeds maximum supported order 13 ` +
-        `(nside=${1 << this.order}, ~${Math.round(12 * 4 ** this.order / 1e6)}M cells).`
+          `(nside=${1 << this.order}, ~${Math.round(
+            (12 * 4 ** this.order) / 1e6
+          )}M cells).`
       )
     }
     this.nside = 1 << this.order
@@ -297,10 +337,12 @@ export class HealpixMode implements ZarrMode {
     if (!meta) throw new Error('HealpixMode: store has no healpixMeta')
 
     const orderIdx = meta.orders.indexOf(this.order)
-    if (orderIdx < 0) throw new Error(`HealpixMode: order ${this.order} not in store`)
+    if (orderIdx < 0)
+      throw new Error(`HealpixMode: order ${this.order} not in store`)
     const levelPath = meta.levelPaths[orderIdx]
 
-    const arrayPath = levelPath === '.' ? this.variable : `${levelPath}/${this.variable}`
+    const arrayPath =
+      levelPath === '.' ? this.variable : `${levelPath}/${this.variable}`
     const array = await this.store.openArray(arrayPath)
     if (signal?.aborted) return
 
@@ -309,7 +351,7 @@ export class HealpixMode implements ZarrMode {
     if (!dtype.includes('f')) {
       throw new Error(
         `HealpixMode: expected float array, got dtype '${dtype}'. ` +
-        'Only float32 (or float64, converted) is supported.'
+          'Only float32 (or float64, converted) is supported.'
       )
     }
 
@@ -325,7 +367,7 @@ export class HealpixMode implements ZarrMode {
     if (cellDimIdx < 0) {
       throw new Error(
         `HealpixMode: cannot find cell dimension in [${dims.join(', ')}]. ` +
-        `Expected a dimension of size ${ncellsExpected}.`
+          `Expected a dimension of size ${ncellsExpected}.`
       )
     }
 
@@ -341,7 +383,7 @@ export class HealpixMode implements ZarrMode {
     if (4 ** chunkM !== chunkCells) {
       throw new Error(
         `HealpixMode: chunk size ${chunkCells} is not a power of 4 (4^m). ` +
-        'HEALPix NESTED blocks require 4^m cells.'
+          'HEALPix NESTED blocks require 4^m cells.'
       )
     }
     this.chunkM = chunkM
@@ -354,19 +396,23 @@ export class HealpixMode implements ZarrMode {
     const scheme = (dggs?.indexing_scheme as string | undefined) ?? 'nested'
     if (scheme === 'ring') {
       throw new Error(
-        "HealpixMode: RING indexing is not supported — only NESTED. " +
-        "Re-encode the data with hp.reorder(arr, r2n=True)."
+        'HealpixMode: RING indexing is not supported — only NESTED. ' +
+          'Re-encode the data with hp.reorder(arr, r2n=True).'
       )
     }
 
     // Resolve time index (handle type:'value' via coordinate lookup)
-    const timeDimIdx = dims.findIndex((d) => d !== dims[cellDimIdx] && !cellNames.has(d))
+    const timeDimIdx = dims.findIndex(
+      (d) => d !== dims[cellDimIdx] && !cellNames.has(d)
+    )
     const timeDim = dims[timeDimIdx] ?? 'time'
     const selectedTime = await this._resolveTimeIndex(timeDim, signal)
     if (signal?.aborted) return
 
     const numBlocks = ncellsExpected / this.chunkSize
-    const sliceArgs: (number | zarr.Slice | null)[] = new Array(array.shape.length).fill(null)
+    const sliceArgs: (number | zarr.Slice | null)[] = new Array(
+      array.shape.length
+    ).fill(null)
     if (timeDimIdx >= 0) sliceArgs[timeDimIdx] = selectedTime
 
     const fetches = Array.from({ length: numBlocks }, (_, blockIdx) => {
@@ -374,11 +420,13 @@ export class HealpixMode implements ZarrMode {
       const end = start + this.chunkSize
       const args = [...sliceArgs]
       args[cellDimIdx] = zarr.slice(start, end)
-      return zarr.get(array, args, signal ? { signal } : undefined).then((r) => ({
-        blockIdx,
-        raw: r.data as ArrayLike<number>,
-        blockSide: 1 << this.chunkM,
-      }))
+      return zarr
+        .get(array, args, signal ? { signal } : undefined)
+        .then((r) => ({
+          blockIdx,
+          raw: r.data as ArrayLike<number>,
+          blockSide: 1 << this.chunkM,
+        }))
     })
 
     const results = await Promise.all(fetches)
@@ -400,7 +448,9 @@ export class HealpixMode implements ZarrMode {
     for (const { blockIdx, data, blockSide } of this.rawBlocks) {
       const blocksPerFace = (this.nside * this.nside) / this.chunkSize
       const globalBlockInFace = blockIdx % blocksPerFace
-      const face = Math.floor((blockIdx * this.chunkSize) / (this.nside * this.nside))
+      const face = Math.floor(
+        (blockIdx * this.chunkSize) / (this.nside * this.nside)
+      )
 
       let x0 = 0
       let y0 = 0
@@ -410,10 +460,20 @@ export class HealpixMode implements ZarrMode {
       }
 
       const { positions, texCoords, indices, wgs84Bounds } = buildBlockMesh(
-        this.order, face, x0, y0, blockSide, this.gridN
+        this.order,
+        face,
+        x0,
+        y0,
+        blockSide,
+        this.gridN
       )
 
-      const texData = buildHealpixTexture(data, blockSide, fillValue, this.fixedDataScale)
+      const texData = buildHealpixTexture(
+        data,
+        blockSide,
+        fillValue,
+        this.fixedDataScale
+      )
       const texture = uploadTexture(gl, texData, blockSide)
 
       const vertexBuffer = gl.createBuffer()!
@@ -485,7 +545,11 @@ export class HealpixMode implements ZarrMode {
       const coordPath = levelPath === '.' ? timeDim : `${levelPath}/${timeDim}`
       const coordArr = await this.store.openArray(coordPath)
       if (signal?.aborted) return 0
-      const result = (await zarr.get(coordArr, [null], signal ? { signal } : undefined)) as {
+      const result = (await zarr.get(
+        coordArr,
+        [null],
+        signal ? { signal } : undefined
+      )) as {
         data: ArrayLike<number>
       }
       const data = result.data
@@ -495,7 +559,7 @@ export class HealpixMode implements ZarrMode {
       }
       throw new Error(
         `HealpixMode: selector value ${target} not found in coordinate '${timeDim}'. ` +
-        'Use type:"index" to select by position, or provide an exact coordinate value.'
+          'Use type:"index" to select by position, or provide an exact coordinate value.'
       )
     } catch (e) {
       if ((e as { name?: string }).name === 'AbortError') return 0
@@ -522,6 +586,8 @@ export class HealpixMode implements ZarrMode {
       isGlobe
     )
 
+    renderer.gl.useProgram(shaderProgram.program)
+
     renderer.applyCommonUniforms(
       shaderProgram,
       context.colormapTexture,
@@ -535,7 +601,13 @@ export class HealpixMode implements ZarrMode {
 
     for (const block of this.blocks) {
       block.region.positionSpace = isGlobe ? 'wgs84-ecef' : 'wgs84'
-      renderRegion(context.gl, shaderProgram, block.region, context.worldOffsets, context.customShaderConfig)
+      renderRegion(
+        context.gl,
+        shaderProgram,
+        block.region,
+        context.worldOffsets,
+        context.customShaderConfig
+      )
     }
   }
 
@@ -559,7 +631,11 @@ export class HealpixMode implements ZarrMode {
       throw e
     } finally {
       if (this.selectorVersion === version) {
-        this.loadingCallback?.({ loading: false, metadata: false, chunks: false })
+        this.loadingCallback?.({
+          loading: false,
+          metadata: false,
+          chunks: false,
+        })
       }
     }
   }
@@ -572,8 +648,24 @@ export class HealpixMode implements ZarrMode {
     this.loadingCallback = callback
   }
 
-  getCRS(): CRS { return 'EPSG:4326' }
-  getXYLimits(): XYLimits | null { return null }
-  getMaxLevelIndex(): number { return 0 }
-  getLevels(): string[] { return this.store.healpixMeta?.levelPaths ?? [] }
+  getCRS(): CRS {
+    return 'EPSG:4326'
+  }
+  getXYLimits(): XYLimits | null {
+    return null
+  }
+  getMaxLevelIndex(): number {
+    return 0
+  }
+  getLevels(): string[] {
+    return this.store.healpixMeta?.levelPaths ?? []
+  }
+
+  getQueryCapabilities(): {
+    point: boolean
+    timeSeries: boolean
+    timeMean: boolean
+  } {
+    return { point: false, timeSeries: false, timeMean: false }
+  }
 }

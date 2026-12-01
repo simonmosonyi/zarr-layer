@@ -3,6 +3,29 @@ export { registry as codecRegistry } from 'zarrita';
 
 /** Bounds tuple: [xMin, yMin, xMax, yMax] */
 type Bounds = [number, number, number, number];
+/**
+ * Which queries a ZarrLayer supports for the current dataset.
+ * When a capability is false, do not call the corresponding query method.
+ */
+type QueryCapabilities = {
+    point: boolean;
+    timeSeries: boolean;
+    timeMean: boolean;
+};
+/**
+ * Options for the HealpixCellsMode (sparse regional HEALPix subset).
+ * Passed as `healpixCells` in ZarrLayerOptions.
+ */
+type HealpixCellsOptions = {
+    /** HEALPix refinement level (nside = 2^order). Required. */
+    order: number;
+    /** Name of the latitude coordinate array. Default: 'latitude'. */
+    latName?: string;
+    /** Name of the longitude coordinate array. Default: 'longitude'. */
+    lonName?: string;
+    /** Zarr group path prefix. */
+    group?: string;
+};
 interface RequestParameters extends Omit<RequestInit, 'headers'> {
     url: string;
     headers?: {
@@ -123,6 +146,26 @@ interface ZarrLayerOptions {
      * Default: `false`
      */
     renderPoles?: boolean;
+    /**
+     * Vertex grid divisions per HEALPix block side. Higher values reduce mesh
+     * approximation error at the cost of more vertices. Default 16.
+     * Only applies to HEALPix datasets.
+     */
+    healpixGridN?: number;
+    /**
+     * Render a sparse regional HEALPix subset whose cells are stored as explicit
+     * lat/lon coordinate arrays (e.g. DestinE ClimateDT Austria groups).
+     *
+     * When set, HealpixCellsMode is used instead of auto-detecting the mode from
+     * store metadata (which these stores lack). The HEALPix order is required
+     * because the stores contain no grid metadata.
+     *
+     * @example
+     * ```ts
+     * healpixCells: { order: 9, group: 'IFS-FESOM_sfc_story-nudging_hist' }
+     * ```
+     */
+    healpixCells?: HealpixCellsOptions;
 }
 interface BoundsLike$1 {
     getWest(): number;
@@ -313,6 +356,8 @@ declare class ZarrLayer {
     private transformRequest;
     private customStore;
     private renderPoles;
+    private healpixGridN;
+    private healpixCells;
     private lastIsGlobe;
     private usingDirectMapboxGlobePath;
     private mapboxDirectGlobePathAvailable;
@@ -322,7 +367,7 @@ declare class ZarrLayer {
     private isGlobeProjection;
     /** Check for projection changes and notify mode. Returns current isGlobe state. */
     private syncProjectionState;
-    constructor({ id, source, variable, selector, colormap, clim, opacity, minzoom, maxzoom, zarrVersion, spatialDimensions, bounds, crs, latIsAscending, fillValue, customFrag, uniforms, renderingMode, onLoadingStateChange, proj4, transformRequest, store, renderPoles, }: ZarrLayerOptions);
+    constructor({ id, source, variable, selector, colormap, clim, opacity, minzoom, maxzoom, zarrVersion, spatialDimensions, bounds, crs, latIsAscending, fillValue, customFrag, uniforms, renderingMode, onLoadingStateChange, proj4, transformRequest, store, renderPoles, healpixGridN, healpixCells, }: ZarrLayerOptions);
     private emitLoadingState;
     private handleChunkLoadingChange;
     setOpacity(opacity: number): void;
@@ -370,6 +415,12 @@ declare class ZarrLayer {
         variable?: string;
     }): Promise<TimeSeriesResult>;
     setTimeMeanData(result: TimeMeanResult | null): void;
+    getBounds(): [number, number, number, number] | null;
+    getQueryCapabilities(): {
+        point: boolean;
+        timeSeries: boolean;
+        timeMean: boolean;
+    };
     computeTimeMean(options?: {
         timeDimension?: string;
         start?: number;
@@ -419,4 +470,4 @@ declare function boundsToGeometry(bounds: BoundsLike): QueryGeometry;
 
 declare const EODC_COLORMAP: ColormapArray;
 
-export { type ColormapArray, EODC_COLORMAP, type LoadingState, type LoadingStateCallback, type QueryDataValues, type QueryGeometry, type QueryOptions, type QueryResult, type RequestParameters, type Selector, type SpatialDimensions, type TimeMeanResult, type TimeSeriesResult, type TransformRequest, ZarrLayer, type ZarrLayerOptions, boundsToGeometry, collectNumbers, createTransformerTo4326, getRegionMean, percentileClim, smartDecimals };
+export { type ColormapArray, EODC_COLORMAP, type HealpixCellsOptions, type LoadingState, type LoadingStateCallback, type QueryCapabilities, type QueryDataValues, type QueryGeometry, type QueryOptions, type QueryResult, type RequestParameters, type Selector, type SpatialDimensions, type TimeMeanResult, type TimeSeriesResult, type TransformRequest, ZarrLayer, type ZarrLayerOptions, boundsToGeometry, collectNumbers, createTransformerTo4326, getRegionMean, percentileClim, smartDecimals };

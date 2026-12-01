@@ -66,8 +66,9 @@ interface CellsGpu {
 /**
  * Build positions, UVs and indices for N cells.
  * Returns raw Float64 lon/lat positions (not yet encoded).
+ * Exported for unit tests only — not part of the public API.
  */
-function buildCellsMesh(
+export function buildCellsMesh(
   order: number,
   ids: Uint32Array
 ): {
@@ -235,6 +236,9 @@ export class HealpixCellsMode implements ZarrMode {
   private gpu: CellsGpu | null = null
   private loadingCallback: LoadingStateCallback | undefined
 
+  // Geographic extent [minLon, minLat, maxLon, maxLat] computed from mesh corners
+  private _geoBounds: [number, number, number, number] | null = null
+
   // CPU-side mesh built in initialize(), uploaded in update()
   private rawPositions: Float32Array | null = null
   private uvCoords: Float32Array | null = null
@@ -276,6 +280,21 @@ export class HealpixCellsMode implements ZarrMode {
       buildCellsMesh(src.order, src.ids)
 
     if (signal?.aborted) return
+
+    // Compute geographic bounds from pre-encoded [lon, lat] pairs
+    let minLon = Infinity,
+      minLat = Infinity,
+      maxLon = -Infinity,
+      maxLat = -Infinity
+    for (let i = 0; i < rawPositions.length; i += 2) {
+      const lon = rawPositions[i],
+        lat = rawPositions[i + 1]
+      if (lon < minLon) minLon = lon
+      if (lon > maxLon) maxLon = lon
+      if (lat < minLat) minLat = lat
+      if (lat > maxLat) maxLat = lat
+    }
+    this._geoBounds = [minLon, minLat, maxLon, maxLat]
 
     // Encode vertex positions (absolute WGS84, no antimeridian handling)
     const encodedPositions = encodeAbsoluteWgs84(rawPositions, 0, false)
@@ -487,6 +506,18 @@ export class HealpixCellsMode implements ZarrMode {
 
   getLevels(): string[] {
     return []
+  }
+
+  getBounds(): [number, number, number, number] | null {
+    return this._geoBounds
+  }
+
+  getQueryCapabilities(): {
+    point: boolean
+    timeSeries: boolean
+    timeMean: boolean
+  } {
+    return { point: false, timeSeries: false, timeMean: false }
   }
 
   /**

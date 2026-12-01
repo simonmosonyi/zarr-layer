@@ -77,7 +77,7 @@ function identifyDimensionIndices(dimNames, spatialDimensions, coordinates) {
   }
   return indices;
 }
-async function loadDimensionValues(dimensionValues, levelInfo, dimIndices, root2, zarrVersion, slice3) {
+async function loadDimensionValues(dimensionValues, levelInfo, dimIndices, root2, zarrVersion, slice4) {
   if (dimensionValues[dimIndices.name]) return dimensionValues[dimIndices.name];
   const targetRoot = levelInfo ? root2.resolve(levelInfo) : root2;
   let coordArr;
@@ -92,8 +92,8 @@ async function loadDimensionValues(dimensionValues, levelInfo, dimIndices, root2
   const data = coordData.data;
   if (Array.isArray(data) && data.length > 0 && typeof data[0] === "string") {
     const stringArray = data;
-    if (slice3) {
-      return stringArray.slice(slice3[0], slice3[1]);
+    if (slice4) {
+      return stringArray.slice(slice4[0], slice4[1]);
     }
     return stringArray;
   }
@@ -101,8 +101,8 @@ async function loadDimensionValues(dimensionValues, levelInfo, dimIndices, root2
     data,
     (v) => typeof v === "bigint" ? Number(v) : v
   );
-  if (slice3) {
-    return coordArray.slice(slice3[0], slice3[1]);
+  if (slice4) {
+    return coordArray.slice(slice4[0], slice4[1]);
   }
   return coordArray;
 }
@@ -507,6 +507,7 @@ var ZarrStore = class {
     this.tileSize = DEFAULT_TILE_SIZE;
     this.crs = "EPSG:4326";
     this.multiscaleType = "none";
+    this.healpixMeta = null;
     this.untiledLevels = [];
     this.dimIndices = {};
     this.xyLimits = null;
@@ -648,7 +649,8 @@ var ZarrStore = class {
       addOffset: this.addOffset,
       coordinates: this.coordinates,
       latIsAscending: this.latIsAscending,
-      proj4: this.proj4
+      proj4: this.proj4,
+      healpixMeta: this.healpixMeta ?? void 0
     };
   }
   async getChunk(level, chunkIndices, options) {
@@ -731,7 +733,8 @@ var ZarrStore = class {
     const openFunc = resolveOpenFunc(this.version);
     const group = await openFunc(this.root, { kind: "group" });
     const rootAttrs = group.attrs;
-    if (rootAttrs?.multiscales) {
+    const healpixDetected = await this._detectHealpix(rootAttrs, openFunc);
+    if (!healpixDetected && rootAttrs?.multiscales) {
       const pyramid = this._getPyramidMetadata(
         rootAttrs.multiscales
       );
@@ -742,7 +745,8 @@ var ZarrStore = class {
         this.crs = pyramid.crs;
       }
     }
-    const basePath = this.levels.length > 0 ? `${this.levels[0]}/${this.variable}` : this.variable;
+    const firstLevel = this.levels.length > 0 ? this.levels[0] : null;
+    const basePath = firstLevel && firstLevel !== "." ? `${firstLevel}/${this.variable}` : this.variable;
     const array = await this._getArray(basePath);
     const arrayAttrs = array.attrs;
     this.dimensions = array.dimensionNames ?? [];
@@ -817,6 +821,12 @@ var ZarrStore = class {
     if (this.explicitBounds) {
       const [west, south, east, north] = this.explicitBounds;
       this.xyLimits = { xMin: west, xMax: east, yMin: south, yMax: north };
+    }
+    if (this.multiscaleType === "healpix") {
+      if (!this.xyLimits) {
+        this.xyLimits = { xMin: -180, xMax: 180, yMin: -90, yMax: 90 };
+      }
+      return;
     }
     if (this.multiscaleType === "tiled") {
       if (!this.xyLimits) {
@@ -954,6 +964,102 @@ var ZarrStore = class {
         this.crs = "EPSG:3857";
       }
     }
+  }
+  /**
+   * Detect HEALPix DGGS. Three patterns, tried in order:
+   *
+   * 1. Root attrs have `dggs.name === 'healpix'` — single-level store (timeseries.zarr pattern).
+   * 2. Root attrs have a CF CRS variable reference (`grid_mapping_name === 'healpix'` on a sibling
+   *    scalar array, e.g. a 'crs' array) — CF conventions for DGGS.
+   * 3. Root attrs have `multiscales.layout` entries with a `dggs` field, confirmed by opening the
+   *    first level group and checking `dggs.name === 'healpix'` (pyramid.zarr pattern).
+   *
+   * Returns true if confirmed, sets this.multiscaleType, this.healpixMeta, this.levels.
+   */
+  async _detectHealpix(rootAttrs, openFunc) {
+    if (!this.root) return false;
+    const rootDggs = rootAttrs?.dggs;
+    if (rootDggs?.name === "healpix") {
+      const order = Number(rootDggs?.refinement_level ?? NaN);
+      if (!Number.isFinite(order) || order < 0) {
+        throw new Error(
+          `HealpixMode: root dggs.refinement_level is missing or invalid (got ${String(rootDggs?.refinement_level)}).`
+        );
+      }
+      this._setHealpixSingle(order);
+      return true;
+    }
+    if (this.isConsolidatedStore(this.store)) {
+      const entries = this.store.contents();
+      for (const entry of entries) {
+        if (entry.kind !== "array") continue;
+        try {
+          const arr = await openFunc(this.root.resolve(entry.path.slice(1)), {
+            kind: "array"
+          });
+          const attrs = arr.attrs;
+          if (attrs?.grid_mapping_name !== "healpix") continue;
+          const healpixOrder = attrs?.healpix_order;
+          if (healpixOrder === "ring") {
+            throw new Error(
+              `HealpixMode: healpix_order="ring" detected in CRS variable '${entry.path}'. Only NESTED indexing is supported. Re-encode the data with hp.reorder(arr, r2n=True).`
+            );
+          }
+          const nside = Number(attrs?.healpix_nside ?? NaN);
+          if (!Number.isFinite(nside) || nside <= 0 || (nside & nside - 1) !== 0) {
+            throw new Error(
+              `HealpixMode: healpix_nside is missing or not a power of 2 in CRS variable '${entry.path}'.`
+            );
+          }
+          const order = Math.round(Math.log2(nside));
+          if (order < 0 || order > 13) {
+            throw new Error(
+              `HealpixMode: healpix_nside=${nside} gives order=${order} which is outside [0, 13].`
+            );
+          }
+          this._setHealpixSingle(order);
+          return true;
+        } catch (e) {
+          if (e.message?.startsWith("HealpixMode:"))
+            throw e;
+        }
+      }
+    }
+    const ms = rootAttrs?.multiscales;
+    if (!ms || !("layout" in ms) || !ms.layout?.length) return false;
+    const firstEntry = ms.layout[0];
+    if (!firstEntry?.dggs) return false;
+    try {
+      const levelLoc = this.root.resolve(firstEntry.asset);
+      const levelGroup = await openFunc(levelLoc, { kind: "group" });
+      const dggs = levelGroup.attrs?.dggs;
+      if (dggs?.name !== "healpix") return false;
+    } catch {
+      return false;
+    }
+    this.multiscaleType = "healpix";
+    this.crs = "EPSG:4326";
+    const orders = [];
+    const levelPaths = [];
+    for (const entry of ms.layout) {
+      const entryDggs = entry.dggs;
+      const order = Number(entryDggs?.refinement_level ?? NaN);
+      if (Number.isFinite(order) && order >= 0) {
+        orders.push(order);
+        levelPaths.push(entry.asset);
+      }
+    }
+    this.healpixMeta = { orders, levelPaths };
+    this.levels = levelPaths;
+    this.maxLevelIndex = levelPaths.length - 1;
+    return true;
+  }
+  _setHealpixSingle(order) {
+    this.multiscaleType = "healpix";
+    this.crs = "EPSG:4326";
+    this.healpixMeta = { orders: [order], levelPaths: ["."] };
+    this.levels = ["."];
+    this.maxLevelIndex = 0;
   }
   /**
    * Parse multiscale metadata to determine pyramid structure.
@@ -7831,7 +7937,7 @@ var UntiledMode = class {
     if (!this.mercatorBounds || !activeLevel) return empty();
     const coarsestIdx = this.levels.length > 0 ? this.levels.length - 1 : activeLevel.index;
     const coarsestLevelInfo = this.levels[coarsestIdx];
-    const tsBaseArray = options?.arrayOverride ?? (coarsestLevelInfo && coarsestIdx !== activeLevel.index ? await this.zarrStore.getLevelArray(coarsestLevelInfo.asset) : activeLevel.zarrArray);
+    const tsBaseArray = coarsestLevelInfo && coarsestIdx !== activeLevel.index ? await this.zarrStore.getLevelArray(coarsestLevelInfo.asset) : activeLevel.zarrArray;
     let tsWidth = activeLevel.width;
     let tsHeight = activeLevel.height;
     if (coarsestLevelInfo && coarsestIdx !== activeLevel.index) {
@@ -8216,6 +8322,959 @@ function mergeNestedValues(a, b) {
   return result;
 }
 
+// src/healpix/healpix-mode.ts
+import * as zarr5 from "zarrita";
+
+// src/healpix/healpix-math.ts
+var JR = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4];
+var JP = [1, 3, 5, 7, 0, 2, 4, 6, 1, 3, 5, 7];
+function spread(v) {
+  let out = 0;
+  for (let i = 0; i < 13; i++) {
+    out |= (v >> i & 1) << 2 * i;
+  }
+  return out;
+}
+function compact(v) {
+  let out = 0;
+  for (let i = 0; i < 13; i++) {
+    out |= (v >> 2 * i & 1) << i;
+  }
+  return out;
+}
+function _fxyToLonLat(face, fx, fy) {
+  const q = Math.PI / 4;
+  const Xc = JP[face] * q;
+  const Yc = (3 - JR[face]) * q;
+  const X = Xc + q * (fx - fy);
+  const Y = Yc - q + q * (fx + fy);
+  let z, lon;
+  if (Math.abs(Y) <= q) {
+    z = 8 * Y / (3 * Math.PI);
+    lon = X;
+  } else {
+    const s = Math.max(2 - 4 * Math.abs(Y) / Math.PI, 1e-10);
+    z = Math.sign(Y) * (1 - s * s / 3);
+    const xc = Math.PI / 2 * (Math.floor(X / (Math.PI / 2)) + 0.5);
+    lon = xc + (X - xc) / s;
+  }
+  const lonDeg = lon % (2 * Math.PI) * 180 / Math.PI;
+  const lonDegPos = lonDeg < 0 ? lonDeg + 360 : lonDeg;
+  const latDeg = Math.asin(Math.max(-1, Math.min(1, z))) * 180 / Math.PI;
+  return [lonDegPos, latDeg];
+}
+function ang2pixNest(order, lonDeg, latDeg) {
+  if (!Number.isFinite(lonDeg) || !Number.isFinite(latDeg)) {
+    throw new Error(`lon and lat must be finite numbers, got lon=${lonDeg} lat=${latDeg}`);
+  }
+  if (order > 13) {
+    throw new Error(`order must be <= 13, got ${order}`);
+  }
+  if (order < 0) {
+    throw new Error(`order must be >= 0, got ${order}`);
+  }
+  if (latDeg < -90 || latDeg > 90) {
+    throw new Error(`lat must be in [-90, 90], got ${latDeg}`);
+  }
+  const nside = 1 << order;
+  const z = Math.sin(latDeg * Math.PI / 180);
+  const za = Math.abs(z);
+  const lonRad = lonDeg * Math.PI / 180 % (2 * Math.PI);
+  const lonRadPos = lonRad < 0 ? lonRad + 2 * Math.PI : lonRad;
+  const tt = lonRadPos / (Math.PI / 2);
+  let face, ix, iy;
+  if (za <= 2 / 3) {
+    const t1 = nside * (0.5 + tt);
+    const t2 = nside * z * 0.75;
+    const jp = Math.floor(t1 - t2);
+    const jm = Math.floor(t1 + t2);
+    const ifp = jp >> order;
+    const ifm = jm >> order;
+    if (ifp === ifm) {
+      face = ifp | 4;
+    } else if (ifp < ifm) {
+      face = ifp;
+    } else {
+      face = ifm + 8;
+    }
+    ix = jm & nside - 1;
+    iy = nside - (jp & nside - 1) - 1;
+  } else {
+    const ntt = Math.min(3, Math.floor(tt));
+    const tp = tt - ntt;
+    const tmp = nside * Math.sqrt(3 * (1 - za));
+    const jp = Math.min(Math.floor(tp * tmp), nside - 1);
+    const jm = Math.min(Math.floor((1 - tp) * tmp), nside - 1);
+    if (z >= 0) {
+      face = ntt;
+      ix = nside - jm - 1;
+      iy = nside - jp - 1;
+    } else {
+      face = ntt + 8;
+      ix = jp;
+      iy = jm;
+    }
+  }
+  return (face << 2 * order) + spread(ix) + (spread(iy) << 1);
+}
+function blockCornerAngNest(order, face, x0, y0, blockSize, u, v) {
+  if (order < 0 || order > 13) {
+    throw new Error(`order must be in [0, 13], got ${order}`);
+  }
+  if (face < 0 || face > 11) {
+    throw new Error(`face must be in [0, 11], got ${face}`);
+  }
+  const nside = 1 << order;
+  const fx = (x0 + u * blockSize) / nside;
+  const fy = (y0 + v * blockSize) / nside;
+  return _fxyToLonLat(face, fx, fy);
+}
+function unwrapLonAround(lon, refLon) {
+  return lon + 360 * Math.round((refLon - lon) / 360);
+}
+
+// src/healpix/healpix-mode.ts
+var DEFAULT_GRID_N = 16;
+function detectAntimeridian(rawLons) {
+  const lons = rawLons.map(normalizeLon180).sort((a, b) => a - b);
+  if (lons.length === 0) return { crossesAntimeridian: false, minLon: -180, maxLon: 180 };
+  let minLon = lons[0];
+  let maxLon = lons[lons.length - 1];
+  const lonCoverage = maxLon - minLon;
+  let crossesAntimeridian = false;
+  if (lonCoverage > 0) {
+    let maxGap = 0;
+    let gapEndIdx = 0;
+    for (let i = 0; i < lons.length - 1; i++) {
+      const gap = lons[i + 1] - lons[i];
+      if (gap > maxGap) {
+        maxGap = gap;
+        gapEndIdx = i + 1;
+      }
+    }
+    const wrapGap = lons[0] + 360 - lons[lons.length - 1];
+    if (wrapGap < maxGap && 360 - maxGap < 270 && lons[gapEndIdx] < 170) {
+      crossesAntimeridian = true;
+      minLon = lons[gapEndIdx];
+      maxLon = lons[gapEndIdx - 1];
+    }
+  }
+  if (crossesAntimeridian && minLon >= 180) {
+    minLon -= 360;
+    if (minLon <= maxLon) crossesAntimeridian = false;
+  }
+  return { crossesAntimeridian, minLon, maxLon };
+}
+function buildBlockMesh(order, face, x0, y0, blockSize, gridN) {
+  const numVerts = (gridN + 1) * (gridN + 1);
+  const rawPositions = new Float64Array(numVerts * 2);
+  const rawTexCoords = new Float64Array(numVerts * 2);
+  const rawLons = [];
+  for (let j = 0; j <= gridN; j++) {
+    for (let i = 0; i <= gridN; i++) {
+      const u = i / gridN;
+      const v = j / gridN;
+      const [lon, lat] = blockCornerAngNest(order, face, x0, y0, blockSize, u, v);
+      const idx2 = j * (gridN + 1) + i;
+      rawPositions[idx2 * 2] = lon;
+      rawPositions[idx2 * 2 + 1] = lat;
+      rawTexCoords[idx2 * 2] = u;
+      rawTexCoords[idx2 * 2 + 1] = v;
+      if (Number.isFinite(lon)) rawLons.push(lon);
+    }
+  }
+  const numTris = gridN * gridN * 2;
+  const rawIndices = new Uint32Array(numTris * 3);
+  let idx = 0;
+  for (let j = 0; j < gridN; j++) {
+    for (let i = 0; i < gridN; i++) {
+      const tl = j * (gridN + 1) + i;
+      const tr = tl + 1;
+      const bl = tl + (gridN + 1);
+      const br = bl + 1;
+      rawIndices[idx++] = tl;
+      rawIndices[idx++] = bl;
+      rawIndices[idx++] = tr;
+      rawIndices[idx++] = tr;
+      rawIndices[idx++] = bl;
+      rawIndices[idx++] = br;
+    }
+  }
+  const { crossesAntimeridian, minLon } = detectAntimeridian(rawLons);
+  const splitResult = splitAntimeridianTriangles(
+    rawPositions,
+    rawTexCoords,
+    rawIndices,
+    crossesAntimeridian || Math.max(...rawLons) - Math.min(...rawLons) >= 180
+  );
+  const positions = encodeAbsoluteWgs84(splitResult.positions, minLon, crossesAntimeridian);
+  const wgs84Bounds = { lon0: 0, lat0: 0, lon1: 1, lat1: 1 };
+  return {
+    positions,
+    texCoords: new Float32Array(splitResult.texCoords),
+    indices: splitResult.indices,
+    wgs84Bounds,
+    crossesAntimeridian
+  };
+}
+function buildHealpixTexture(chunkData, size, fillValue, fixedDataScale) {
+  const texData = new Float32Array(size * size).fill(NaN);
+  for (let i = 0; i < size * size && i < chunkData.length; i++) {
+    const tx = compact(i);
+    const ty = compact(i >> 1);
+    let v = chunkData[i];
+    if (fillValue !== null && v === fillValue) v = NaN;
+    texData[ty * size + tx] = v / fixedDataScale;
+  }
+  return texData;
+}
+function uploadTexture(gl, data, size) {
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, size, size, 0, gl.RED, gl.FLOAT, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+var HealpixMode = class {
+  constructor(store, variable, selector, fixedDataScale, options = {}) {
+    this.isMultiscale = true;
+    this.gl = null;
+    this.blocks = [];
+    this.rawBlocks = [];
+    this.chunkM = 0;
+    this.chunkSize = 0;
+    // Selector version for cancellation of in-flight reloads
+    this.selectorVersion = 0;
+    this.store = store;
+    this.variable = variable;
+    this.selector = selector;
+    this.fixedDataScale = fixedDataScale;
+    this.gridN = options.gridN ?? DEFAULT_GRID_N;
+    const meta = store.healpixMeta;
+    const eligible = meta ? meta.orders.filter((o) => o <= 5 && o <= 13) : [];
+    this.order = eligible.length > 0 ? Math.max(...eligible) : meta?.orders[0] ?? 5;
+    if (this.order > 13) {
+      throw new Error(
+        `HealpixMode: order ${this.order} exceeds maximum supported order 13 (nside=${1 << this.order}, ~${Math.round(12 * 4 ** this.order / 1e6)}M cells).`
+      );
+    }
+    this.nside = 1 << this.order;
+  }
+  async initialize() {
+    this.loadingCallback?.({ loading: true, metadata: false, chunks: true });
+    try {
+      await this._loadAndBuild();
+    } finally {
+      this.loadingCallback?.({ loading: false, metadata: false, chunks: false });
+    }
+  }
+  async _loadAndBuild(signal) {
+    const meta = this.store.healpixMeta;
+    if (!meta) throw new Error("HealpixMode: store has no healpixMeta");
+    const orderIdx = meta.orders.indexOf(this.order);
+    if (orderIdx < 0) throw new Error(`HealpixMode: order ${this.order} not in store`);
+    const levelPath = meta.levelPaths[orderIdx];
+    const arrayPath = levelPath === "." ? this.variable : `${levelPath}/${this.variable}`;
+    const array = await this.store.openArray(arrayPath);
+    if (signal?.aborted) return;
+    const dtype = array.dtype ?? "";
+    if (!dtype.includes("f")) {
+      throw new Error(
+        `HealpixMode: expected float array, got dtype '${dtype}'. Only float32 (or float64, converted) is supported.`
+      );
+    }
+    const dims = array.dimensionNames ?? [];
+    const ncellsExpected = 12 * this.nside * this.nside;
+    const cellNames = /* @__PURE__ */ new Set(["cell", "cells", "ncells", "cix", "ipix"]);
+    let cellDimIdx = dims.findIndex((d) => cellNames.has(d));
+    if (cellDimIdx < 0) {
+      cellDimIdx = array.shape.findIndex((s) => s === ncellsExpected);
+    }
+    if (cellDimIdx < 0) {
+      throw new Error(
+        `HealpixMode: cannot find cell dimension in [${dims.join(", ")}]. Expected a dimension of size ${ncellsExpected}.`
+      );
+    }
+    const chunkCells = array.chunks[cellDimIdx];
+    if (chunkCells <= 0 || (chunkCells & chunkCells - 1) !== 0) {
+      throw new Error(
+        `HealpixMode: chunk size along cell dim must be a power of 2, got ${chunkCells}`
+      );
+    }
+    const chunkM = Math.round(Math.log2(Math.sqrt(chunkCells)));
+    if (4 ** chunkM !== chunkCells) {
+      throw new Error(
+        `HealpixMode: chunk size ${chunkCells} is not a power of 4 (4^m). HEALPix NESTED blocks require 4^m cells.`
+      );
+    }
+    this.chunkM = chunkM;
+    this.chunkSize = chunkCells;
+    const dggs = array.attrs?.dggs;
+    const scheme = dggs?.indexing_scheme ?? "nested";
+    if (scheme === "ring") {
+      throw new Error(
+        "HealpixMode: RING indexing is not supported \u2014 only NESTED. Re-encode the data with hp.reorder(arr, r2n=True)."
+      );
+    }
+    const timeDimIdx = dims.findIndex((d) => d !== dims[cellDimIdx] && !cellNames.has(d));
+    const timeDim = dims[timeDimIdx] ?? "time";
+    const selectedTime = await this._resolveTimeIndex(timeDim, signal);
+    if (signal?.aborted) return;
+    const numBlocks = ncellsExpected / this.chunkSize;
+    const sliceArgs = new Array(array.shape.length).fill(null);
+    if (timeDimIdx >= 0) sliceArgs[timeDimIdx] = selectedTime;
+    const fetches = Array.from({ length: numBlocks }, (_, blockIdx) => {
+      const start = blockIdx * this.chunkSize;
+      const end = start + this.chunkSize;
+      const args = [...sliceArgs];
+      args[cellDimIdx] = zarr5.slice(start, end);
+      return zarr5.get(array, args, signal ? { signal } : void 0).then((r) => ({
+        blockIdx,
+        raw: r.data,
+        blockSide: 1 << this.chunkM
+      }));
+    });
+    const results = await Promise.all(fetches);
+    if (signal?.aborted) return;
+    this.rawBlocks = results.map(({ blockIdx, raw, blockSide }) => ({
+      blockIdx,
+      data: raw instanceof Float32Array ? raw : new Float32Array(raw),
+      blockSide
+    }));
+  }
+  _buildGpu(gl) {
+    this._disposeBlocks(gl);
+    const desc = this.store.describe();
+    const fillValue = desc.fill_value;
+    for (const { blockIdx, data, blockSide } of this.rawBlocks) {
+      const blocksPerFace = this.nside * this.nside / this.chunkSize;
+      const globalBlockInFace = blockIdx % blocksPerFace;
+      const face = Math.floor(blockIdx * this.chunkSize / (this.nside * this.nside));
+      let x0 = 0;
+      let y0 = 0;
+      if (this.chunkM < this.order) {
+        x0 = compact(globalBlockInFace) * blockSide;
+        y0 = compact(globalBlockInFace >> 1) * blockSide;
+      }
+      const { positions, texCoords, indices, wgs84Bounds } = buildBlockMesh(
+        this.order,
+        face,
+        x0,
+        y0,
+        blockSide,
+        this.gridN
+      );
+      const texData = buildHealpixTexture(data, blockSide, fillValue, this.fixedDataScale);
+      const texture = uploadTexture(gl, texData, blockSide);
+      const vertexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+      const uvBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, texCoords, gl.STATIC_DRAW);
+      const indexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+      const mercatorBounds = { x0: 0, y0: 0, x1: 1, y1: 1 };
+      const region = {
+        texture,
+        vertexBuffer,
+        pixCoordBuffer: uvBuffer,
+        indexBuffer,
+        useIndexedMesh: true,
+        vertexCount: indices.length,
+        wgs84Bounds,
+        mercatorBounds,
+        latIsAscending: true,
+        positionSpace: "wgs84-ecef",
+        sampleMode: "linear",
+        width: blockSide,
+        height: blockSide,
+        bandData: /* @__PURE__ */ new Map(),
+        bandTextures: /* @__PURE__ */ new Map(),
+        bandTexturesUploaded: /* @__PURE__ */ new Set(),
+        bandTexturesConfigured: /* @__PURE__ */ new Set()
+      };
+      this.blocks.push({ texture, vertexBuffer, uvBuffer, indexBuffer, region });
+    }
+  }
+  _disposeBlocks(gl) {
+    for (const b of this.blocks) {
+      gl.deleteTexture(b.texture);
+      gl.deleteBuffer(b.vertexBuffer);
+      gl.deleteBuffer(b.uvBuffer);
+      gl.deleteBuffer(b.indexBuffer);
+    }
+    this.blocks = [];
+  }
+  /**
+   * Resolve a time-dimension selector value to a 0-based array index.
+   * Handles type:'value' by scanning the coordinate array if present.
+   */
+  async _resolveTimeIndex(timeDim, signal) {
+    const sel = this.selector[timeDim];
+    if (!sel) return 0;
+    const v = sel.selected;
+    const idx = typeof v === "number" ? v : 0;
+    if (sel.type !== "value") return idx;
+    try {
+      const meta = this.store.healpixMeta;
+      const levelPath = meta?.levelPaths[meta.orders.indexOf(this.order)] ?? "";
+      const coordPath = levelPath === "." ? timeDim : `${levelPath}/${timeDim}`;
+      const coordArr = await this.store.openArray(coordPath);
+      if (signal?.aborted) return 0;
+      const result = await zarr5.get(coordArr, [null], signal ? { signal } : void 0);
+      const data = result.data;
+      const target = typeof v === "number" ? v : Number(v);
+      for (let i = 0; i < data.length; i++) {
+        if (data[i] === target) return i;
+      }
+      throw new Error(
+        `HealpixMode: selector value ${target} not found in coordinate '${timeDim}'. Use type:"index" to select by position, or provide an exact coordinate value.`
+      );
+    } catch (e) {
+      if (e.name === "AbortError") return 0;
+      throw e;
+    }
+  }
+  update(_map, gl) {
+    if (this.gl !== gl) this.gl = gl;
+    if (this.rawBlocks.length > 0 && this.blocks.length === 0) {
+      this._buildGpu(gl);
+    }
+  }
+  render(renderer, context) {
+    if (this.blocks.length === 0) return;
+    const isGlobe = context.isGlobe ?? false;
+    const shaderProgram = renderer.getProgram(
+      context.shaderData,
+      context.customShaderConfig,
+      !!context.mapbox,
+      true,
+      isGlobe
+    );
+    renderer.gl.useProgram(shaderProgram.program);
+    renderer.applyCommonUniforms(
+      shaderProgram,
+      context.colormapTexture,
+      context.uniforms,
+      context.customShaderConfig,
+      context.projectionData,
+      context.mapbox,
+      context.matrix,
+      false
+    );
+    for (const block of this.blocks) {
+      block.region.positionSpace = isGlobe ? "wgs84-ecef" : "wgs84";
+      renderRegion(context.gl, shaderProgram, block.region, context.worldOffsets, context.customShaderConfig);
+    }
+  }
+  dispose(gl) {
+    this._disposeBlocks(gl);
+    this.rawBlocks = [];
+  }
+  async setSelector(selector) {
+    this.selector = selector;
+    const version = ++this.selectorVersion;
+    const controller = new AbortController();
+    this.loadingCallback?.({ loading: true, metadata: false, chunks: true });
+    try {
+      await this._loadAndBuild(controller.signal);
+      if (this.selectorVersion !== version) return;
+      if (this.gl) this._buildGpu(this.gl);
+    } catch (e) {
+      if (e.name === "AbortError") return;
+      throw e;
+    } finally {
+      if (this.selectorVersion === version) {
+        this.loadingCallback?.({ loading: false, metadata: false, chunks: false });
+      }
+    }
+  }
+  onProjectionChange(_isGlobe) {
+  }
+  setLoadingCallback(callback) {
+    this.loadingCallback = callback;
+  }
+  getCRS() {
+    return "EPSG:4326";
+  }
+  getXYLimits() {
+    return null;
+  }
+  getMaxLevelIndex() {
+    return 0;
+  }
+  getLevels() {
+    return this.store.healpixMeta?.levelPaths ?? [];
+  }
+  getQueryCapabilities() {
+    return { point: false, timeSeries: false, timeMean: false };
+  }
+};
+
+// src/healpix/cell-sources.ts
+import * as zarr6 from "zarrita";
+var PointCentresSource = class {
+  constructor(store, variable, config) {
+    this.store = store;
+    this.variable = variable;
+    this.config = config;
+    this._ids = null;
+    // id → row index of the last row with that id
+    this._idMap = /* @__PURE__ */ new Map();
+    // unique ids in discovery order (order of first appearance)
+    this._uniqueIds = [];
+    this._dims = [];
+    this._fillValue = null;
+  }
+  get order() {
+    return this.config.order;
+  }
+  get ids() {
+    if (!this._ids) throw new Error("PointCentresSource not initialized");
+    return this._ids;
+  }
+  /**
+   * Download lat/lon arrays, compute nested IDs, build the id map, resolve dims.
+   * Call this once before readValues.
+   */
+  async initialize() {
+    const latName = this.config.latName ?? "latitude";
+    const lonName = this.config.lonName ?? "longitude";
+    const prefix = this.config.group ? `${this.config.group}/` : "";
+    const [latArr, lonArr] = await Promise.all([
+      this.store.openArray(`${prefix}${latName}`),
+      this.store.openArray(`${prefix}${lonName}`)
+    ]);
+    const [latResult, lonResult] = await Promise.all([
+      zarr6.get(latArr, [null]),
+      zarr6.get(lonArr, [null])
+    ]);
+    const lat = latResult.data;
+    const lon = lonResult.data;
+    const N = lat.length;
+    if (N === 0) throw new Error("PointCentresSource: lat/lon arrays are empty");
+    const idMap = /* @__PURE__ */ new Map();
+    const uniqueIds = [];
+    let dupCount = 0;
+    for (let i = 0; i < N; i++) {
+      const id = ang2pixNest(this.config.order, lon[i], lat[i]);
+      if (idMap.has(id)) {
+        dupCount++;
+      } else {
+        uniqueIds.push(id);
+      }
+      idMap.set(id, i);
+    }
+    if (dupCount > 0) {
+      console.warn(
+        `[HealpixCellsMode] ${dupCount} rows map to duplicate HEALPix cells at order ${this.config.order}; keeping last row for each.`
+      );
+    }
+    this._idMap = idMap;
+    this._uniqueIds = uniqueIds;
+    this._ids = new Uint32Array(uniqueIds);
+    const dataPath = `${prefix}${this.variable}`;
+    const dataArr = await this.store.openArray(dataPath);
+    this._fillValue = this.store.fill_value;
+    const dims = dataArr.dimensionNames ?? [];
+    const shape = dataArr.shape;
+    this._dims = [];
+    for (let d = 0; d < shape.length - 1; d++) {
+      const name = dims[d] ?? `dim_${d}`;
+      this._dims.push({ name, size: shape[d] });
+    }
+  }
+  dims() {
+    return this._dims;
+  }
+  async readValues(selector) {
+    const prefix = this.config.group ? `${this.config.group}/` : "";
+    const array = await this.store.openArray(`${prefix}${this.variable}`);
+    const dims = array.dimensionNames ?? [];
+    const shape = array.shape;
+    const ndim = shape.length;
+    const sliceArgs = new Array(ndim).fill(null);
+    for (let d = 0; d < ndim - 1; d++) {
+      const name = dims[d] ?? `dim_${d}`;
+      const sel = selector[name];
+      sliceArgs[d] = sel ? sel.selected : 0;
+    }
+    const result = await zarr6.get(array, sliceArgs);
+    const rawData = result.data;
+    const nUnique = this._uniqueIds.length;
+    const values = new Float32Array(nUnique);
+    for (let k = 0; k < nUnique; k++) {
+      const rowIdx = this._idMap.get(this._uniqueIds[k]);
+      const v = rawData[rowIdx];
+      values[k] = v;
+    }
+    return values;
+  }
+};
+
+// src/healpix/healpix-cells-mode.ts
+function buildCellsMesh(order, ids) {
+  const N = ids.length;
+  if (N === 0) {
+    return {
+      rawPositions: new Float64Array(0),
+      uvCoords: new Float32Array(0),
+      indices: new Uint32Array(0),
+      texWidth: 0,
+      texHeight: 0
+    };
+  }
+  const texWidth = Math.ceil(Math.sqrt(N));
+  const texHeight = Math.ceil(N / texWidth);
+  const rawPositions = new Float64Array(N * 4 * 2);
+  const uvCoords = new Float32Array(N * 4 * 2);
+  const indices = new Uint32Array(N * 2 * 3);
+  const nside = 1 << order;
+  const nsideSquared = nside * nside;
+  let idxPtr = 0;
+  for (let k = 0; k < N; k++) {
+    const id = ids[k];
+    const face = id >> 2 * order;
+    const local = id & nsideSquared - 1;
+    const x0 = compact(local);
+    const y0 = compact(local >> 1);
+    const [lonCentre] = blockCornerAngNest(order, face, x0, y0, 1, 0.5, 0.5);
+    const cornerU = [0, 1, 0, 1];
+    const cornerV = [0, 0, 1, 1];
+    for (let c = 0; c < 4; c++) {
+      const [lon, lat] = blockCornerAngNest(
+        order,
+        face,
+        x0,
+        y0,
+        1,
+        cornerU[c],
+        cornerV[c]
+      );
+      const lonN = normalizeLon180(lon);
+      if (lonN > 170 || lonN < -170) {
+        throw new Error(
+          `HealpixCellsMode: cell ${id} (face ${face}) has a vertex at lon=${lon.toFixed(
+            2
+          )}\xB0 which is within 10\xB0 of the antimeridian. Only regional (non-antimeridian-crossing) datasets are supported.`
+        );
+      }
+      if (Math.abs(lat) > 88) {
+        throw new Error(
+          `HealpixCellsMode: cell ${id} has a vertex at lat=${lat.toFixed(
+            2
+          )}\xB0 which is within 2\xB0 of a pole. Polar cells are not supported.`
+        );
+      }
+      const lonWrapped = unwrapLonAround(lon, lonCentre);
+      const vBase = k * 4 + c;
+      rawPositions[vBase * 2] = lonWrapped;
+      rawPositions[vBase * 2 + 1] = lat;
+    }
+    const tx = k % texWidth;
+    const ty = Math.floor(k / texWidth);
+    const u = (tx + 0.5) / texWidth;
+    const v = (ty + 0.5) / texHeight;
+    for (let c = 0; c < 4; c++) {
+      const vBase = k * 4 + c;
+      uvCoords[vBase * 2] = u;
+      uvCoords[vBase * 2 + 1] = v;
+    }
+    const base = k * 4;
+    indices[idxPtr++] = base + 0;
+    indices[idxPtr++] = base + 2;
+    indices[idxPtr++] = base + 1;
+    indices[idxPtr++] = base + 1;
+    indices[idxPtr++] = base + 2;
+    indices[idxPtr++] = base + 3;
+  }
+  return { rawPositions, uvCoords, indices, texWidth, texHeight };
+}
+function buildCellsTexture(values, texWidth, texHeight, fixedDataScale) {
+  const texData = new Float32Array(texWidth * texHeight).fill(NaN);
+  for (let k = 0; k < values.length && k < texWidth * texHeight; k++) {
+    const v = values[k];
+    texData[k] = Number.isNaN(v) ? NaN : v / fixedDataScale;
+  }
+  return texData;
+}
+function createTexture(gl, data, width, height) {
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R32F,
+    width,
+    height,
+    0,
+    gl.RED,
+    gl.FLOAT,
+    data
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+var HealpixCellsMode = class {
+  constructor(store, variable, selector, fixedDataScale, config) {
+    this.store = store;
+    this.variable = variable;
+    this.selector = selector;
+    this.fixedDataScale = fixedDataScale;
+    this.config = config;
+    this.isMultiscale = false;
+    this.source = null;
+    this.gl = null;
+    this.gpu = null;
+    // Geographic extent [minLon, minLat, maxLon, maxLat] computed from mesh corners
+    this._geoBounds = null;
+    // CPU-side mesh built in initialize(), uploaded in update()
+    this.rawPositions = null;
+    this.uvCoords = null;
+    this.meshIndices = null;
+    this.texWidth = 0;
+    this.texHeight = 0;
+    // CPU-side texture data (may be pending GPU upload)
+    this.pendingTexData = null;
+    // Cancellation for in-flight setSelector calls
+    this.selectorVersion = 0;
+  }
+  async initialize() {
+    this.loadingCallback?.({ loading: true, metadata: false, chunks: true });
+    try {
+      await this._loadAll();
+    } finally {
+      this.loadingCallback?.({ loading: false, metadata: false, chunks: false });
+    }
+  }
+  async _loadAll(signal) {
+    const src = new PointCentresSource(this.store, this.variable, this.config);
+    await src.initialize();
+    if (signal?.aborted) return;
+    const { rawPositions, uvCoords, indices, texWidth, texHeight } = buildCellsMesh(src.order, src.ids);
+    if (signal?.aborted) return;
+    let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+    for (let i = 0; i < rawPositions.length; i += 2) {
+      const lon = rawPositions[i], lat = rawPositions[i + 1];
+      if (lon < minLon) minLon = lon;
+      if (lon > maxLon) maxLon = lon;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+    }
+    this._geoBounds = [minLon, minLat, maxLon, maxLat];
+    const encodedPositions = encodeAbsoluteWgs84(rawPositions, 0, false);
+    this.rawPositions = encodedPositions;
+    this.uvCoords = uvCoords;
+    this.meshIndices = indices;
+    this.texWidth = texWidth;
+    this.texHeight = texHeight;
+    this.source = src;
+    const values = await src.readValues(this.selector);
+    if (signal?.aborted) return;
+    this.pendingTexData = buildCellsTexture(
+      values,
+      texWidth,
+      texHeight,
+      this.fixedDataScale
+    );
+  }
+  update(_map, gl) {
+    if (this.gl !== gl) this.gl = gl;
+    if (this.rawPositions && this.meshIndices && this.pendingTexData) {
+      if (!this.gpu) {
+        this.gpu = this._buildGpu(gl);
+      } else {
+        this._uploadTexData(gl, this.pendingTexData);
+      }
+      this.pendingTexData = null;
+    }
+  }
+  _buildGpu(gl) {
+    const positions = this.rawPositions;
+    const uvs = this.uvCoords;
+    const indices = this.meshIndices;
+    const texData = this.pendingTexData;
+    const texture = createTexture(gl, texData, this.texWidth, this.texHeight);
+    const vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+    const uvBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
+    const indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    const region = {
+      texture,
+      vertexBuffer,
+      pixCoordBuffer: uvBuffer,
+      indexBuffer,
+      useIndexedMesh: true,
+      vertexCount: indices.length,
+      wgs84Bounds: { lon0: 0, lat0: 0, lon1: 1, lat1: 1 },
+      mercatorBounds: { x0: 0, y0: 0, x1: 1, y1: 1 },
+      latIsAscending: true,
+      positionSpace: "wgs84-ecef",
+      sampleMode: "linear",
+      width: this.texWidth,
+      height: this.texHeight,
+      bandData: /* @__PURE__ */ new Map(),
+      bandTextures: /* @__PURE__ */ new Map(),
+      bandTexturesUploaded: /* @__PURE__ */ new Set(),
+      bandTexturesConfigured: /* @__PURE__ */ new Set()
+    };
+    return {
+      texture,
+      vertexBuffer,
+      uvBuffer,
+      indexBuffer,
+      region,
+      texWidth: this.texWidth,
+      texHeight: this.texHeight
+    };
+  }
+  _uploadTexData(gl, data) {
+    if (!this.gpu) return;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.gpu.texture);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      0,
+      this.gpu.texWidth,
+      this.gpu.texHeight,
+      gl.RED,
+      gl.FLOAT,
+      data
+    );
+  }
+  render(renderer, context) {
+    if (!this.gpu) return;
+    const isGlobe = context.isGlobe ?? false;
+    const shaderProgram = renderer.getProgram(
+      context.shaderData,
+      context.customShaderConfig,
+      !!context.mapbox,
+      true,
+      isGlobe
+    );
+    renderer.gl.useProgram(shaderProgram.program);
+    renderer.applyCommonUniforms(
+      shaderProgram,
+      context.colormapTexture,
+      context.uniforms,
+      context.customShaderConfig,
+      context.projectionData,
+      context.mapbox,
+      context.matrix,
+      false
+    );
+    this.gpu.region.positionSpace = isGlobe ? "wgs84-ecef" : "wgs84";
+    renderRegion(
+      context.gl,
+      shaderProgram,
+      this.gpu.region,
+      context.worldOffsets,
+      context.customShaderConfig
+    );
+  }
+  async setSelector(selector) {
+    this.selector = selector;
+    if (!this.source) return;
+    const version = ++this.selectorVersion;
+    this.loadingCallback?.({ loading: true, metadata: false, chunks: true });
+    try {
+      const values = await this.source.readValues(selector);
+      if (this.selectorVersion !== version) return;
+      this.pendingTexData = buildCellsTexture(
+        values,
+        this.texWidth,
+        this.texHeight,
+        this.fixedDataScale
+      );
+    } catch (e) {
+      if (e.name === "AbortError") return;
+      throw e;
+    } finally {
+      if (this.selectorVersion === version) {
+        this.loadingCallback?.({
+          loading: false,
+          metadata: false,
+          chunks: false
+        });
+      }
+    }
+  }
+  dispose(gl) {
+    const gl2 = gl;
+    if (this.gpu) {
+      gl2.deleteTexture(this.gpu.texture);
+      gl2.deleteBuffer(this.gpu.vertexBuffer);
+      gl2.deleteBuffer(this.gpu.uvBuffer);
+      gl2.deleteBuffer(this.gpu.indexBuffer);
+      this.gpu = null;
+    }
+    this.rawPositions = null;
+    this.uvCoords = null;
+    this.meshIndices = null;
+    this.pendingTexData = null;
+  }
+  onProjectionChange(_isGlobe) {
+  }
+  setLoadingCallback(callback) {
+    this.loadingCallback = callback;
+  }
+  getCRS() {
+    return "EPSG:4326";
+  }
+  getXYLimits() {
+    return null;
+  }
+  getMaxLevelIndex() {
+    return 0;
+  }
+  getLevels() {
+    return [];
+  }
+  getBounds() {
+    return this._geoBounds;
+  }
+  getQueryCapabilities() {
+    return { point: false, timeSeries: false, timeMean: false };
+  }
+  /**
+   * Report which parts of this mode would be shared with HealpixMode if merged:
+   *
+   * SHARED:
+   *   - blockCornerAngNest() / compact() / ang2pixNest() (healpix-math.ts)
+   *   - encodeAbsoluteWgs84(), normalizeLon180() (mesh-reprojector.ts)
+   *   - renderRegion() + RenderableRegion interface (renderable-region.ts)
+   *   - applyCommonUniforms() / getProgram() / useProgram pattern (zarr-renderer.ts)
+   *   - R32F texture upload path (identical createTexture + texSubImage2D)
+   *   - Selector version / cancellation pattern
+   *   - LoadingStateCallback flow
+   *
+   * NOT SHARED (HEALPix-specific):
+   *   - Block iteration over 12*4^order cells (HealpixMode)
+   *   - buildHealpixTexture Morton-decode (not needed: cells are row-major here)
+   *   - CellSource interface + PointCentresSource (this mode's data layer)
+   *   - splitAntimeridianTriangles (skipped here; HealpixMode needs it for face 6)
+   */
+  _sharedPathDocs() {
+  }
+};
+
 // src/zarr-layer.ts
 function getMapboxGlobeInternals(map) {
   const m = map;
@@ -8262,7 +9321,9 @@ var ZarrLayer = class {
     proj4: proj42,
     transformRequest,
     store,
-    renderPoles = false
+    renderPoles = false,
+    healpixGridN,
+    healpixCells
   }) {
     this.type = "custom";
     this.variables = [];
@@ -8368,6 +9429,8 @@ var ZarrLayer = class {
     this.transformRequest = transformRequest;
     this.customStore = store;
     this.renderPoles = renderPoles;
+    this.healpixGridN = healpixGridN;
+    this.healpixCells = healpixCells;
   }
   resolveGl(map, gl) {
     const isWebGL2 = gl && typeof gl.getUniformLocation === "function" && typeof gl.drawBuffers === "function";
@@ -8605,7 +9668,23 @@ var ZarrLayer = class {
       this.mode.dispose(this.gl);
     }
     const desc = this.zarrStore.describe();
-    if (desc.multiscaleType === "tiled") {
+    if (this.healpixCells) {
+      this.mode = new HealpixCellsMode(
+        this.zarrStore,
+        this.variables[0],
+        this.normalizedSelector,
+        this.fixedDataScale,
+        this.healpixCells
+      );
+    } else if (desc.multiscaleType === "healpix") {
+      this.mode = new HealpixMode(
+        this.zarrStore,
+        this.variables[0],
+        this.normalizedSelector,
+        this.fixedDataScale,
+        this.healpixGridN !== void 0 ? { gridN: this.healpixGridN } : {}
+      );
+    } else if (desc.multiscaleType === "tiled") {
       this.mode = new TiledMode(
         this.zarrStore,
         this.variables[0],
@@ -8860,6 +9939,12 @@ var ZarrLayer = class {
   setTimeMeanData(result) {
     this.mode?.setTimeMeanData?.(result);
     this.invalidate();
+  }
+  getBounds() {
+    return this.mode?.getBounds?.() ?? null;
+  }
+  getQueryCapabilities() {
+    return this.mode?.getQueryCapabilities?.() ?? { point: true, timeSeries: true, timeMean: true };
   }
   async computeTimeMean(options) {
     if (!this.mode?.computeTimeMean) {
