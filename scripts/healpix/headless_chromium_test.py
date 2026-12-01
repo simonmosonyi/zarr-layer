@@ -188,6 +188,45 @@ INIT_SCRIPT = r"""
 # ---------------------------------------------------------------------------
 # Shared: blank basemap helper
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Minimal R32F read-back sanity test (GPU-level, not shader-level)
+# ---------------------------------------------------------------------------
+R32F_SANITY_JS = r"""
+() => {
+  const TEST_VAL = 42.5;
+  try {
+    const canvas = new OffscreenCanvas(1, 1);
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return {ok: false, error: 'no_webgl2'};
+    if (!gl.getExtension('EXT_color_buffer_float'))
+      return {ok: false, error: 'no_EXT_color_buffer_float'};
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 1, 1, 0, gl.RED, gl.FLOAT,
+                  new Float32Array([TEST_VAL]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0,
+                            gl.TEXTURE_2D, tex, 0);
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    if (status !== gl.FRAMEBUFFER_COMPLETE)
+      return {ok: false, error: 'fb_incomplete:' + status};
+    const out = new Float32Array(1);
+    gl.readPixels(0, 0, 1, 1, gl.RED, gl.FLOAT, out);
+    gl.deleteFramebuffer(fb);
+    gl.deleteTexture(tex);
+    return {ok: Math.abs(out[0] - TEST_VAL) < 0.001, read: out[0], expected: TEST_VAL};
+  } catch (e) {
+    return {ok: false, error: String(e)};
+  }
+}
+"""
+
+
 BLANK_BASEMAP_JS = r"""
 () => {
   const map = window.__map;
@@ -217,7 +256,7 @@ BLANK_BASEMAP_JS = r"""
 # ---------------------------------------------------------------------------
 # Core pixel-test for one dataset
 # ---------------------------------------------------------------------------
-def run_pixel_test(page, lat, lon, vals_t0, colormap, clim, label):
+def run_pixel_test(page, lat, lon, vals_t0, colormap, clim, label, tolerance=2):
     """
     Run pixel test for all cells.
     Returns list of dicts: idx, val, t, expected, actual, max_ch, pass, screen.
@@ -260,7 +299,7 @@ def run_pixel_test(page, lat, lon, vals_t0, colormap, clim, label):
             "idx": idx, "val": float(vals_t0[idx]), "t": t,
             "exp": exp, "act": act, "max_ch": mc,
             "blank": blank,
-            "pass": mc <= 2 and not blank,
+            "pass": mc <= tolerance and not blank,
             "screen": (px, py),
             "offscreen": False,
         })
@@ -516,6 +555,94 @@ def run():
         print(f"  texSubImage2D: {len(tex_t50)}  bufferData ARRAY_BUFFER: {buf_t50}", flush=True)
         results["task1b_img_diff_mean"] = f"{diff.mean():.2f}"
         results["task1b_buf_array_buffer"] = buf_t50
+
+        # ----------------------------------------------------------------
+        # Task 6: Grayscale colormap pixel test (N=517, GPU accuracy)
+        # ----------------------------------------------------------------
+        print("\n[Task 6] Grayscale colormap pixel test (N=517) …", flush=True)
+
+        # Minimal R32F read-back sanity (independent WebGL2 canvas)
+        r32f = page.evaluate(R32F_SANITY_JS)
+        r32f_ok = isinstance(r32f, dict) and r32f.get("ok", False)
+        print(f"  R32F sanity: {r32f}", flush=True)
+
+        # Navigate back to t=0
+        page.evaluate("""() => {
+            const el = document.querySelector('input[type=range]');
+            if (!el) return;
+            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+            setter.call(el, '0');
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        }""")
+        page.wait_for_timeout(3000)
+
+        # Read the layer's current clim (auto-scale may have changed it)
+        clim6 = page.evaluate(
+            "() => { const l = window.__zarrlayer; return l ? [l.clim[0], l.clim[1]] : [250,300]; }"
+        )
+        print(f"  Layer clim for grayscale test: {clim6}", flush=True)
+
+        # Build a 256-entry grayscale colormap (every entry distinct)
+        gray_cm = [[i, i, i] for i in range(256)]
+        # Compute expected colormap indices for all cells at t=0
+        clim6_lo, clim6_hi = float(clim6[0]), float(clim6[1])
+        def gray_idx(val):
+            t = max(0.0, min(1.0, (val - clim6_lo) / (clim6_hi - clim6_lo)))
+            return int(round(t * 255))
+        expected_idxs9 = [gray_idx(v) for v in vals9_t0]
+        min_idx = min(expected_idxs9)
+        max_idx = max(expected_idxs9)
+        print(f"  Expected colormap index range: [{min_idx}, {max_idx}]", flush=True)
+        if min_idx == 0:
+            print("  WARNING: min_idx=0 == grayscale black; SwiftShader 0-reads would be indistinguishable", flush=True)
+
+        # Inject grayscale colormap
+        inject_result = page.evaluate("""(cm) => {
+            const layer = window.__zarrlayer;
+            if (!layer) return 'no layer';
+            if (!layer.setColormap) return 'no setColormap';
+            layer.setColormap(cm);
+            return 'ok';
+        }""", gray_cm)
+        print(f"  Inject result: {inject_result}", flush=True)
+        page.wait_for_timeout(2000)
+
+        # Pixel test with grayscale colormap, tolerance=1
+        rows6, n_pass6, n_blank6, n_off6 = run_pixel_test(
+            page, lat9, lon9, vals9_t0, gray_cm, tuple(clim6),
+            "N=517 grayscale", tolerance=1
+        )
+
+        n_rendered6 = len(rows6) - n_blank6 - n_off6
+        real_fails6 = [r for r in rows6 if not r.get("pass") and not r.get("blank") and not r.get("offscreen")]
+        fail_rate6 = len(real_fails6) / max(1, n_rendered6)
+        print(f"  Rendered cells: {n_rendered6}  fail rate: {fail_rate6:.1%}", flush=True)
+        if fail_rate6 > 0.01:
+            if not r32f_ok:
+                print("  ATTRIBUTED TO SWIFTSHADER: R32F sanity also failed — same root cause", flush=True)
+            else:
+                print("  WARNING: >1% failures but R32F sanity PASSED → rendering pipeline bug", flush=True)
+                # Log top failures for diagnosis
+                for r in sorted(real_fails6, key=lambda x: -x["max_ch"])[:5]:
+                    print(f"    idx={r['idx']} expected_idx={gray_idx(r['val'])} "
+                          f"decoded_R={r['act'][0]} max_ch={r['max_ch']}", flush=True)
+        else:
+            print(f"  PASS: fail rate {fail_rate6:.1%} ≤ 1%", flush=True)
+
+        results["task6_r32f_sanity"] = r32f_ok
+        results["task6_pass"] = f"{n_pass6}/{len(rows6)}"
+        results["task6_blank"] = n_blank6
+        results["task6_offscreen"] = n_off6
+        results["task6_fail_rate"] = f"{fail_rate6:.1%}"
+        results["task6_min_expected_idx"] = min_idx
+        results["task6_max_expected_idx"] = max_idx
+
+        # Restore reds colormap so Task 5 (order-10) is not affected
+        page.evaluate("""(cm) => {
+            const layer = window.__zarrlayer;
+            if (layer && layer.setColormap) layer.setColormap(cm);
+        }""", colormap_reds)
+        page.wait_for_timeout(1000)
 
         # ----------------------------------------------------------------
         # Task 5: N=2067 order-10 pixel test
