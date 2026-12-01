@@ -1,0 +1,1277 @@
+{
+  "inspection_date": "2026-12-01",
+  "stac_collections": {
+    "climatedt-vsw": "https://catalogue.services.eodc.eu/collections/climatedt-vsw",
+    "climatedt-austria": "https://catalogue.services.eodc.eu/collections/climatedt-austria"
+  },
+  "stac_assets": {
+    "climatedt-vsw/IFS-FESOM-story-nudging/Tplus2-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "Tplus2-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/1",
+      "title": "VSM IFS-FESOM story-nudging Tplus2.0K Level 1",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: Tplus2.0K \nLevel: 1 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/Tplus2-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "Tplus2-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/2",
+      "title": "VSM IFS-FESOM story-nudging Tplus2.0K Level 2",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: Tplus2.0K \nLevel: 2 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/Tplus2-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "Tplus2-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/3",
+      "title": "VSM IFS-FESOM story-nudging Tplus2.0K Level 3",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: Tplus2.0K \nLevel: 3 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/cont-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "cont-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1",
+      "title": "VSM IFS-FESOM story-nudging cont Level 1",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: cont \nLevel: 1 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/cont-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "cont-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/2",
+      "title": "VSM IFS-FESOM story-nudging cont Level 2",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: cont \nLevel: 2 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/cont-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "cont-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/3",
+      "title": "VSM IFS-FESOM story-nudging cont Level 3",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: cont \nLevel: 3 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/hist-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "hist-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/1",
+      "title": "VSM IFS-FESOM story-nudging hist Level 1",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: hist \nLevel: 1 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/hist-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "hist-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/2",
+      "title": "VSM IFS-FESOM story-nudging hist Level 2",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: hist \nLevel: 2 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-FESOM-story-nudging/hist-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM-story-nudging",
+      "asset_key": "hist-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/3",
+      "title": "VSM IFS-FESOM story-nudging hist Level 3",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: hist \nLevel: 3 \nRealizations: 1-5 \nResolution: high \nTime: 2017-2025"
+    },
+    "climatedt-vsw/IFS-NEMO/hist-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-NEMO",
+      "asset_key": "hist-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/1",
+      "title": "VSM IFS-NEMO historical simulation Level 1",
+      "description": "Model: IFS-NEMO \nLevel: 1 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/IFS-NEMO/hist-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-NEMO",
+      "asset_key": "hist-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/2",
+      "title": "VSM IFS-NEMO historical simulation Level 2",
+      "description": "Model: IFS-NEMO \nLevel: 2 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/IFS-NEMO/hist-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-NEMO",
+      "asset_key": "hist-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/3",
+      "title": "VSM IFS-NEMO historical simulation Level 3",
+      "description": "Model: IFS-NEMO \nLevel: 3 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/IFS-NEMO/ssp3-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-NEMO",
+      "asset_key": "ssp3-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/SSP3-7.0/1",
+      "title": "VSM IFS-NEMO projection Level 1",
+      "description": "Model: IFS-NEMO \nLevel: 1 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/IFS-NEMO/ssp3-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-NEMO",
+      "asset_key": "ssp3-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/SSP3-7.0/2",
+      "title": "VSM IFS-NEMO projection Level 2",
+      "description": "Model: IFS-NEMO \nLevel: 2 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/IFS-NEMO/ssp3-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-NEMO",
+      "asset_key": "ssp3-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/SSP3-7.0/3",
+      "title": "VSM IFS-NEMO projection Level 3",
+      "description": "Model: IFS-NEMO \nLevel: 3 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/IFS-FESOM/hist-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM",
+      "asset_key": "hist-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/1",
+      "title": "VSM IFS-FESOM historical simulation Level 1",
+      "description": "Model: IFS-FESOM \nLevel: 1 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/IFS-FESOM/hist-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM",
+      "asset_key": "hist-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/2",
+      "title": "VSM IFS-FESOM historical simulation Level 2",
+      "description": "Model: IFS-FESOM \nLevel: 2 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/IFS-FESOM/hist-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM",
+      "asset_key": "hist-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/3",
+      "title": "VSM IFS-FESOM historical simulation Level 3",
+      "description": "Model: IFS-FESOM \nLevel: 3 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/IFS-FESOM/ssp3-1": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM",
+      "asset_key": "ssp3-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/SSP3-7.0/1",
+      "title": "VSM IFS-FESOM projection Level 1",
+      "description": "Model: IFS-FESOM \nLevel: 1 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/IFS-FESOM/ssp3-2": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM",
+      "asset_key": "ssp3-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/SSP3-7.0/2",
+      "title": "VSM IFS-FESOM projection Level 2",
+      "description": "Model: IFS-FESOM \nLevel: 2 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/IFS-FESOM/ssp3-3": {
+      "collection": "climatedt-vsw",
+      "item": "IFS-FESOM",
+      "asset_key": "ssp3-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/SSP3-7.0/3",
+      "title": "VSM IFS-FESOM projection Level 3",
+      "description": "Model: IFS-FESOM \nLevel: 3 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/ICON/hist-1": {
+      "collection": "climatedt-vsw",
+      "item": "ICON",
+      "asset_key": "hist-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/1",
+      "title": "VSM ICON historical simulation Level 1",
+      "description": "Model: ICON \nLevel: 1 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/ICON/hist-2": {
+      "collection": "climatedt-vsw",
+      "item": "ICON",
+      "asset_key": "hist-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/2",
+      "title": "VSM ICON historical simulation Level 2",
+      "description": "Model: ICON \nLevel: 2 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/ICON/hist-3": {
+      "collection": "climatedt-vsw",
+      "item": "ICON",
+      "asset_key": "hist-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/3",
+      "title": "VSM ICON historical simulation Level 3",
+      "description": "Model: ICON \nLevel: 3 \nExperiment: hist \n Resolution: high \n Time: 1990-2014"
+    },
+    "climatedt-vsw/ICON/ssp3-1": {
+      "collection": "climatedt-vsw",
+      "item": "ICON",
+      "asset_key": "ssp3-1",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/SSP3-7.0/1",
+      "title": "VSM ICON projection Level 1",
+      "description": "Model: ICON \nLevel: 1 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/ICON/ssp3-2": {
+      "collection": "climatedt-vsw",
+      "item": "ICON",
+      "asset_key": "ssp3-2",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/SSP3-7.0/2",
+      "title": "VSM ICON projection Level 2",
+      "description": "Model: ICON \nLevel: 2 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-vsw/ICON/ssp3-3": {
+      "collection": "climatedt-vsw",
+      "item": "ICON",
+      "asset_key": "ssp3-3",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/SSP3-7.0/3",
+      "title": "VSM ICON projection Level 3",
+      "description": "Model: ICON \nLevel: 3 \nExperiment: SSP3-7.0 \n Resolution: high \n Time: 2015-2049"
+    },
+    "climatedt-austria/IFS-NEMO-ScenarioMIP-snowDepth/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-NEMO-ScenarioMIP-snowDepth",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0_snowDepth.zarr",
+      "title": "Snow Depth IFS-NEMO ScenarioMIP SSP3-7.0",
+      "description": "Model: IFS-NEMO \nActivity: ScenarioMIP \nExperiment: SSP3-7.0 \n Resolution: high \n Parameter: Snow depth \n Generation: 1"
+    },
+    "climatedt-austria/IFS-NEMO-ScenarioMIP/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-NEMO-ScenarioMIP",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "IFS-NEMO ScenarioMIP SSP3-7.0",
+      "description": "Model: IFS-NEMO \nActivity: ScenarioMIP \nExperiment: SSP3-7.0 \n Resolution: high \n Generation: 1"
+    },
+    "climatedt-austria/ICON-ScenarioMIP/data": {
+      "collection": "climatedt-austria",
+      "item": "ICON-ScenarioMIP",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "ICON ScenarioMIP SSP3-7.0",
+      "description": "Model: ICON \nActivity: ScenarioMIP \nExperiment: SSP3-7.0 \n Resolution: high"
+    },
+    "climatedt-austria/sd-IFS-FESOM-story-nudging/hist": {
+      "collection": "climatedt-austria",
+      "item": "sd-IFS-FESOM-story-nudging",
+      "asset_key": "hist",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/sd/zarr/IFS_FESOM_story_nudging.zarr/hist",
+      "title": "SD IFS-FESOM story-nudging hist",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: hist \nRealizations: 1 \nResolution: high \nTime: 2017-2026 \nGeneration: 2"
+    },
+    "climatedt-austria/IFS-FESOM-story-nudging-Tplus2/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-FESOM-story-nudging-Tplus2",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "IFS-FESOM story-nudging Tplus2",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: Tplus2.0K \n Resolution: high \n Generation: 1"
+    },
+    "climatedt-austria/IFS-FESOM-story-nudging-hist/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-FESOM-story-nudging-hist",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "IFS-FESOM story-nudging hist",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: hist \n Resolution: high \n Generation: 1"
+    },
+    "climatedt-austria/IFS-FESOM-story-nudging-cont/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-FESOM-story-nudging-cont",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "IFS-FESOM story-nudging cont",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: cont \n Resolution: high \n Generation: 1"
+    },
+    "climatedt-austria/2t-IFS-FESOM-story-nudging/Tplus2.0K": {
+      "collection": "climatedt-austria",
+      "item": "2t-IFS-FESOM-story-nudging",
+      "asset_key": "Tplus2.0K",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K",
+      "title": "Tplus2.0K",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: Tplus2.0K \nRealizations: 1 \nResolution: high \nTime: 2017-2026 \nGeneration: 2"
+    },
+    "climatedt-austria/2t-IFS-FESOM-story-nudging/cont": {
+      "collection": "climatedt-austria",
+      "item": "2t-IFS-FESOM-story-nudging",
+      "asset_key": "cont",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/cont",
+      "title": "SD IFS-FESOM story-nudging cont",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: cont \nRealizations: 1 \nResolution: high \nTime: 2017-2026 \nGeneration: 2"
+    },
+    "climatedt-austria/2t-IFS-FESOM-story-nudging/hist": {
+      "collection": "climatedt-austria",
+      "item": "2t-IFS-FESOM-story-nudging",
+      "asset_key": "hist",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/hist",
+      "title": "SD IFS-FESOM story-nudging hist",
+      "description": "Model: IFS-FESOM \nActivity: story-nudging \nExperiment: hist \nRealizations: 1 \nResolution: high \nTime: 2017-2026 \nGeneration: 2"
+    },
+    "climatedt-austria/ICON-CMIP6/data": {
+      "collection": "climatedt-austria",
+      "item": "ICON-CMIP6",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "ICON CMIP6 hist",
+      "description": "Model: ICON \nActivity: CMIP6 \nExperiment: hist \n Resolution: high"
+    },
+    "climatedt-austria/IFS-NEMO-HighResMIP/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-NEMO-HighResMIP",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "IFS-NEMO HighResMIP cont",
+      "description": "Model: IFS-NEMO \nActivity: HighResMIP \nExperiment: cont \n Resolution: high \n Generation: 1"
+    },
+    "climatedt-austria/IFS-NEMO-CMIP6/data": {
+      "collection": "climatedt-austria",
+      "item": "IFS-NEMO-CMIP6",
+      "asset_key": "data",
+      "href": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr",
+      "title": "IFS-NEMO CMIP6 hist",
+      "description": "Model: IFS-NEMO \nActivity: CMIP6 \nExperiment: hist \n Resolution: high \n Generation: 1"
+    }
+  },
+  "targets": [
+    {
+      "id": "gen2-2t-hist",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/hist",
+      "variable": "2t",
+      "arrays": {
+        "2t": {
+          "key": "2t",
+          "shape": [
+            1,
+            3499,
+            517
+          ],
+          "chunk_shape": [
+            1,
+            100,
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "K",
+            "long_name": "2t",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "realization": {
+          "key": "realization",
+          "shape": [
+            1
+          ],
+          "chunk_shape": [
+            1
+          ],
+          "dtype": "int64",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            3499
+          ],
+          "chunk_shape": [
+            3499
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 2017-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          1,
+          3499,
+          517
+        ],
+        "variable_chunk_shape": [
+          1,
+          100,
+          517
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          3499
+        ],
+        "time_attrs": {
+          "units": "days since 2017-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "realization_shape": [
+          1
+        ],
+        "n_points_latitude": 517,
+        "n_points_longitude": 517
+      },
+      "healpix": {
+        "verified_order": 9,
+        "n_points": 517,
+        "max_deviation_deg": 6.735555374549487e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/hist/2t/c/0/0/0",
+        "compressed_bytes": 172473
+      }
+    },
+    {
+      "id": "gen2-vsw-hist-1",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/1",
+      "variable": "vsw",
+      "arrays": {
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "realization": {
+          "key": "realization",
+          "shape": [
+            5
+          ],
+          "chunk_shape": [
+            5
+          ],
+          "dtype": "int64",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            3499
+          ],
+          "chunk_shape": [
+            3287
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 2017-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        },
+        "vsw": {
+          "key": "vsw",
+          "shape": [
+            5,
+            3499,
+            517
+          ],
+          "chunk_shape": [
+            5,
+            100,
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "m**3 m**-3",
+            "long_name": "vsw",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          5,
+          3499,
+          517
+        ],
+        "variable_chunk_shape": [
+          5,
+          100,
+          517
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          3499
+        ],
+        "time_attrs": {
+          "units": "days since 2017-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "realization_shape": [
+          5
+        ],
+        "n_points_latitude": 517,
+        "n_points_longitude": 517
+      },
+      "healpix": {
+        "verified_order": 9,
+        "n_points": 517,
+        "max_deviation_deg": 6.735555374549487e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/1/vsw/c/0/0/0",
+        "compressed_bytes": 955590
+      },
+      "chunk_stats": {
+        "compressed_bytes": 955590,
+        "n_elements": 258500,
+        "n_nan": 0,
+        "min": 0.09691083431235356,
+        "max": 0.7301722764964952,
+        "mean": 0.34791083669993006
+      }
+    },
+    {
+      "id": "gen2-vsw-cont-1",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1",
+      "variable": "vsw",
+      "arrays": {
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "realization": {
+          "key": "realization",
+          "shape": [
+            5
+          ],
+          "chunk_shape": [
+            5
+          ],
+          "dtype": "int64",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            3499
+          ],
+          "chunk_shape": [
+            3287
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 2017-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        },
+        "vsw": {
+          "key": "vsw",
+          "shape": [
+            5,
+            3499,
+            517
+          ],
+          "chunk_shape": [
+            5,
+            100,
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "m**3 m**-3",
+            "long_name": "vsw",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          5,
+          3499,
+          517
+        ],
+        "variable_chunk_shape": [
+          5,
+          100,
+          517
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          3499
+        ],
+        "time_attrs": {
+          "units": "days since 2017-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "realization_shape": [
+          5
+        ],
+        "n_points_latitude": 517,
+        "n_points_longitude": 517
+      },
+      "healpix": {
+        "verified_order": 9,
+        "n_points": 517,
+        "max_deviation_deg": 6.735555374549487e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1/vsw/c/0/0/0",
+        "compressed_bytes": 958148
+      },
+      "chunk_stats": {
+        "compressed_bytes": 958148,
+        "n_elements": 258500,
+        "n_nan": 0,
+        "min": 0.0935053229330841,
+        "max": 0.6805322766301345,
+        "mean": 0.34676711943034055
+      }
+    },
+    {
+      "id": "gen2-vsw-Tplus2-1",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/1",
+      "variable": "vsw",
+      "arrays": {
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            517
+          ],
+          "chunk_shape": [
+            517
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "realization": {
+          "key": "realization",
+          "shape": [
+            5
+          ],
+          "chunk_shape": [
+            5
+          ],
+          "dtype": "int64",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            3499
+          ],
+          "chunk_shape": [
+            3287
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 2017-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        },
+        "vsw": {
+          "key": "vsw",
+          "shape": [
+            5,
+            3499,
+            517
+          ],
+          "chunk_shape": [
+            5,
+            100,
+            517
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "m**3 m**-3",
+            "long_name": "vsw",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          5,
+          3499,
+          517
+        ],
+        "variable_chunk_shape": [
+          5,
+          100,
+          517
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          3499
+        ],
+        "time_attrs": {
+          "units": "days since 2017-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "realization_shape": [
+          5
+        ],
+        "n_points_latitude": 517,
+        "n_points_longitude": 517
+      },
+      "healpix": {
+        "verified_order": 9,
+        "n_points": 517,
+        "max_deviation_deg": 6.735555374549487e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/1/vsw/c/0/0/0",
+        "compressed_bytes": 947386
+      },
+      "chunk_stats": {
+        "compressed_bytes": 947386,
+        "n_elements": 258500,
+        "n_nan": 0,
+        "min": 0.12081408500617494,
+        "max": 0.7407223582265647,
+        "mean": 0.35153667007661077
+      }
+    },
+    {
+      "id": "vsw-IFS-NEMO-hist-1",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/1",
+      "variable": "vsw",
+      "arrays": {
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            9131
+          ],
+          "chunk_shape": [
+            9131
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 1990-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        },
+        "vsw": {
+          "key": "vsw",
+          "shape": [
+            9131,
+            2067
+          ],
+          "chunk_shape": [
+            100,
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "m**3 m**-3",
+            "long_name": "vsw",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          9131,
+          2067
+        ],
+        "variable_chunk_shape": [
+          100,
+          2067
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          9131
+        ],
+        "time_attrs": {
+          "units": "days since 1990-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "n_points_latitude": 2067,
+        "n_points_longitude": 2067
+      },
+      "healpix": {
+        "verified_order": 10,
+        "n_points": 2067,
+        "max_deviation_deg": 6.80047772233971e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/1/vsw/c/0/0",
+        "compressed_bytes": 748047
+      },
+      "chunk_stats": {
+        "compressed_bytes": 748047,
+        "n_elements": 206700,
+        "n_nan": 0,
+        "min": 0.04413974285114531,
+        "max": 0.6068649888037838,
+        "mean": 0.37476615338338953
+      }
+    },
+    {
+      "id": "vsw-IFS-FESOM-hist-1",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/1",
+      "variable": "vsw",
+      "arrays": {
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            9131
+          ],
+          "chunk_shape": [
+            9131
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 1990-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        },
+        "vsw": {
+          "key": "vsw",
+          "shape": [
+            9131,
+            2067
+          ],
+          "chunk_shape": [
+            100,
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "m**3 m**-3",
+            "long_name": "vsw",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          9131,
+          2067
+        ],
+        "variable_chunk_shape": [
+          100,
+          2067
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          9131
+        ],
+        "time_attrs": {
+          "units": "days since 1990-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "n_points_latitude": 2067,
+        "n_points_longitude": 2067
+      },
+      "healpix": {
+        "verified_order": 10,
+        "n_points": 2067,
+        "max_deviation_deg": 6.80047772233971e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/1/vsw/c/0/0",
+        "compressed_bytes": 754241
+      },
+      "chunk_stats": {
+        "compressed_bytes": 754241,
+        "n_elements": 206700,
+        "n_nan": 0,
+        "min": 0.03869748115521997,
+        "max": 0.6060398221015098,
+        "mean": 0.35568908243309244
+      }
+    },
+    {
+      "id": "vsw-ICON-hist-1",
+      "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/1",
+      "variable": "vsw",
+      "arrays": {
+        "latitude": {
+          "key": "latitude",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "levelist": {
+          "key": "levelist",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "longitude": {
+          "key": "longitude",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        },
+        "points": {
+          "key": "points",
+          "shape": [
+            2067
+          ],
+          "chunk_shape": [
+            2067
+          ],
+          "dtype": "int32",
+          "attrs": {}
+        },
+        "time": {
+          "key": "time",
+          "shape": [
+            9131
+          ],
+          "chunk_shape": [
+            9131
+          ],
+          "dtype": "int32",
+          "attrs": {
+            "units": "days since 1990-01-01T12:00:00",
+            "calendar": "proleptic_gregorian"
+          }
+        },
+        "vsw": {
+          "key": "vsw",
+          "shape": [
+            9131,
+            2067
+          ],
+          "chunk_shape": [
+            100,
+            2067
+          ],
+          "dtype": "float64",
+          "attrs": {
+            "units": "m**3 m**-3",
+            "long_name": "vsw",
+            "_FillValue": "AAAAAAAA+H8="
+          }
+        }
+      },
+      "summary": {
+        "variable_shape": [
+          9131,
+          2067
+        ],
+        "variable_chunk_shape": [
+          100,
+          2067
+        ],
+        "variable_dtype": "float64",
+        "time_shape": [
+          9131
+        ],
+        "time_attrs": {
+          "units": "days since 1990-01-01T12:00:00",
+          "calendar": "proleptic_gregorian"
+        },
+        "n_points_latitude": 2067,
+        "n_points_longitude": 2067
+      },
+      "healpix": {
+        "verified_order": 10,
+        "n_points": 2067,
+        "max_deviation_deg": 6.80047772233971e-13,
+        "error": null
+      },
+      "first_chunk": {
+        "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/1/vsw/c/0/0",
+        "compressed_bytes": 495522
+      },
+      "chunk_stats": {
+        "compressed_bytes": 495522,
+        "n_elements": 206700,
+        "n_nan": 0,
+        "min": 0.02410888671875,
+        "max": 0.4610595703125,
+        "mean": 0.29882040303400537
+      }
+    }
+  ]
+}
