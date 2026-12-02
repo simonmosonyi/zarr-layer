@@ -8437,7 +8437,8 @@ function unwrapLonAround(lon, refLon) {
 var DEFAULT_GRID_N = 16;
 function detectAntimeridian(rawLons) {
   const lons = rawLons.map(normalizeLon180).sort((a, b) => a - b);
-  if (lons.length === 0) return { crossesAntimeridian: false, minLon: -180, maxLon: 180 };
+  if (lons.length === 0)
+    return { crossesAntimeridian: false, minLon: -180, maxLon: 180 };
   let minLon = lons[0];
   let maxLon = lons[lons.length - 1];
   const lonCoverage = maxLon - minLon;
@@ -8474,7 +8475,15 @@ function buildBlockMesh(order, face, x0, y0, blockSize, gridN) {
     for (let i = 0; i <= gridN; i++) {
       const u = i / gridN;
       const v = j / gridN;
-      const [lon, lat] = blockCornerAngNest(order, face, x0, y0, blockSize, u, v);
+      const [lon, lat] = blockCornerAngNest(
+        order,
+        face,
+        x0,
+        y0,
+        blockSize,
+        u,
+        v
+      );
       const idx2 = j * (gridN + 1) + i;
       rawPositions[idx2 * 2] = lon;
       rawPositions[idx2 * 2 + 1] = lat;
@@ -8507,7 +8516,11 @@ function buildBlockMesh(order, face, x0, y0, blockSize, gridN) {
     rawIndices,
     crossesAntimeridian || Math.max(...rawLons) - Math.min(...rawLons) >= 180
   );
-  const positions = encodeAbsoluteWgs84(splitResult.positions, minLon, crossesAntimeridian);
+  const positions = encodeAbsoluteWgs84(
+    splitResult.positions,
+    minLon,
+    crossesAntimeridian
+  );
   const wgs84Bounds = { lon0: 0, lat0: 0, lon1: 1, lat1: 1 };
   return {
     positions,
@@ -8532,7 +8545,17 @@ function uploadTexture(gl, data, size) {
   const tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, size, size, 0, gl.RED, gl.FLOAT, data);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R32F,
+    size,
+    size,
+    0,
+    gl.RED,
+    gl.FLOAT,
+    data
+  );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -8559,7 +8582,9 @@ var HealpixMode = class {
     this.order = eligible.length > 0 ? Math.max(...eligible) : meta?.orders[0] ?? 5;
     if (this.order > 13) {
       throw new Error(
-        `HealpixMode: order ${this.order} exceeds maximum supported order 13 (nside=${1 << this.order}, ~${Math.round(12 * 4 ** this.order / 1e6)}M cells).`
+        `HealpixMode: order ${this.order} exceeds maximum supported order 13 (nside=${1 << this.order}, ~${Math.round(
+          12 * 4 ** this.order / 1e6
+        )}M cells).`
       );
     }
     this.nside = 1 << this.order;
@@ -8576,7 +8601,8 @@ var HealpixMode = class {
     const meta = this.store.healpixMeta;
     if (!meta) throw new Error("HealpixMode: store has no healpixMeta");
     const orderIdx = meta.orders.indexOf(this.order);
-    if (orderIdx < 0) throw new Error(`HealpixMode: order ${this.order} not in store`);
+    if (orderIdx < 0)
+      throw new Error(`HealpixMode: order ${this.order} not in store`);
     const levelPath = meta.levelPaths[orderIdx];
     const arrayPath = levelPath === "." ? this.variable : `${levelPath}/${this.variable}`;
     const array = await this.store.openArray(arrayPath);
@@ -8620,12 +8646,16 @@ var HealpixMode = class {
         "HealpixMode: RING indexing is not supported \u2014 only NESTED. Re-encode the data with hp.reorder(arr, r2n=True)."
       );
     }
-    const timeDimIdx = dims.findIndex((d) => d !== dims[cellDimIdx] && !cellNames.has(d));
+    const timeDimIdx = dims.findIndex(
+      (d) => d !== dims[cellDimIdx] && !cellNames.has(d)
+    );
     const timeDim = dims[timeDimIdx] ?? "time";
     const selectedTime = await this._resolveTimeIndex(timeDim, signal);
     if (signal?.aborted) return;
     const numBlocks = ncellsExpected / this.chunkSize;
-    const sliceArgs = new Array(array.shape.length).fill(null);
+    const sliceArgs = new Array(
+      array.shape.length
+    ).fill(null);
     if (timeDimIdx >= 0) sliceArgs[timeDimIdx] = selectedTime;
     const fetches = Array.from({ length: numBlocks }, (_, blockIdx) => {
       const start = blockIdx * this.chunkSize;
@@ -8653,7 +8683,9 @@ var HealpixMode = class {
     for (const { blockIdx, data, blockSide } of this.rawBlocks) {
       const blocksPerFace = this.nside * this.nside / this.chunkSize;
       const globalBlockInFace = blockIdx % blocksPerFace;
-      const face = Math.floor(blockIdx * this.chunkSize / (this.nside * this.nside));
+      const face = Math.floor(
+        blockIdx * this.chunkSize / (this.nside * this.nside)
+      );
       let x0 = 0;
       let y0 = 0;
       if (this.chunkM < this.order) {
@@ -8668,7 +8700,12 @@ var HealpixMode = class {
         blockSide,
         this.gridN
       );
-      const texData = buildHealpixTexture(data, blockSide, fillValue, this.fixedDataScale);
+      const texData = buildHealpixTexture(
+        data,
+        blockSide,
+        fillValue,
+        this.fixedDataScale
+      );
       const texture = uploadTexture(gl, texData, blockSide);
       const vertexBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
@@ -8727,7 +8764,11 @@ var HealpixMode = class {
       const coordPath = levelPath === "." ? timeDim : `${levelPath}/${timeDim}`;
       const coordArr = await this.store.openArray(coordPath);
       if (signal?.aborted) return 0;
-      const result = await zarr5.get(coordArr, [null], signal ? { signal } : void 0);
+      const result = await zarr5.get(
+        coordArr,
+        [null],
+        signal ? { signal } : void 0
+      );
       const data = result.data;
       const target = typeof v === "number" ? v : Number(v);
       for (let i = 0; i < data.length; i++) {
@@ -8770,7 +8811,13 @@ var HealpixMode = class {
     );
     for (const block of this.blocks) {
       block.region.positionSpace = isGlobe ? "wgs84-ecef" : "wgs84";
-      renderRegion(context.gl, shaderProgram, block.region, context.worldOffsets, context.customShaderConfig);
+      renderRegion(
+        context.gl,
+        shaderProgram,
+        block.region,
+        context.worldOffsets,
+        context.customShaderConfig
+      );
     }
   }
   dispose(gl) {
@@ -8791,7 +8838,11 @@ var HealpixMode = class {
       throw e;
     } finally {
       if (this.selectorVersion === version) {
-        this.loadingCallback?.({ loading: false, metadata: false, chunks: false });
+        this.loadingCallback?.({
+          loading: false,
+          metadata: false,
+          chunks: false
+        });
       }
     }
   }
@@ -9944,7 +9995,11 @@ var ZarrLayer = class {
     return this.mode?.getBounds?.() ?? null;
   }
   getQueryCapabilities() {
-    return this.mode?.getQueryCapabilities?.() ?? { point: true, timeSeries: true, timeMean: true };
+    return this.mode?.getQueryCapabilities?.() ?? {
+      point: true,
+      timeSeries: true,
+      timeMean: true
+    };
   }
   async computeTimeMean(options) {
     if (!this.mode?.computeTimeMean) {

@@ -64,6 +64,7 @@ export const healpixLatLonRef: Dataset<Record<string, never>> = {
   clim: [0, 25],
   colormap: 'eodc',
   zarrVersion: 2,
+  bounds: [-180, -90, 180, 90],
   center: [0, 20],
   zoom: 2,
   info: 'Lat/Lon reference (same analytic field)',

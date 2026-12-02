@@ -11,7 +11,7 @@
 
 // Face constants (see HEALPix paper appendix)
 const JR = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4]
-const JP = [1, 3, 5, 7, 0, 2, 4, 6, 1, 3, 5, 7]
+const JP = [1, 3, 5, 7, 0, 2, 4, 6, 1, 3, 5, 7] // face meridians (degrees): 45,135,225,315,0,90,180,270,45,135,225,315
 
 /** Interleave bits of v: 0b11 -> 0b0101. Loops exactly 13 bits to avoid hanging on negative input. */
 export function spread(v: number): number {
@@ -72,10 +72,12 @@ function _fxyToLonLat(face: number, fx: number, fy: number): [number, number] {
 export function ang2pixNest(
   order: number,
   lonDeg: number,
-  latDeg: number,
+  latDeg: number
 ): number {
   if (!Number.isFinite(lonDeg) || !Number.isFinite(latDeg)) {
-    throw new Error(`lon and lat must be finite numbers, got lon=${lonDeg} lat=${latDeg}`)
+    throw new Error(
+      `lon and lat must be finite numbers, got lon=${lonDeg} lat=${latDeg}`
+    )
   }
   if (order > 13) {
     throw new Error(`order must be <= 13, got ${order}`)
@@ -178,7 +180,7 @@ export function blockCornerAngNest(
   y0: number,
   blockSize: number,
   u: number,
-  v: number,
+  v: number
 ): [number, number] {
   if (order < 0 || order > 13) {
     throw new Error(`order must be in [0, 13], got ${order}`)

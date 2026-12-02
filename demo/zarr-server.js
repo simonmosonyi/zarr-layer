@@ -14,7 +14,10 @@ const PORT = 3457
 
 http
   .createServer((req, res) => {
-    const filePath = path.join(ROOT, decodeURIComponent(req.url ?? '/'))
+    const filePath = path.join(
+      ROOT,
+      decodeURIComponent((req.url ?? '/').replace(/^\//, ''))
+    )
     fs.readFile(filePath, (err, data) => {
       const corsHeaders = { 'Access-Control-Allow-Origin': '*' }
       if (err) {

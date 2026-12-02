@@ -15,7 +15,14 @@ import type { Dataset, ControlsProps } from './types'
 import { Slider } from '../components/shared-controls'
 import { useAppStore } from '../lib/store'
 
-const PROXY_BASE = '/objects-eodc/68e13833a1624f43ba2cac01376a18af:destine-climate-dt'
+// zarrita's FetchStore requires an absolute URL (new URL() check).
+// Use window.location.origin to route through the Next.js /objects-eodc proxy
+// which rewrites to https://objects.eodc.eu (see next.config.js).
+const ORIGIN =
+  typeof window !== 'undefined'
+    ? window.location.origin
+    : 'http://localhost:3001'
+const PROXY_BASE = `${ORIGIN}/objects-eodc/68e13833a1624f43ba2cac01376a18af:destine-climate-dt`
 const GEN2_2T_SOURCE = `${PROXY_BASE}/2t/zarr/IFS_FESOM_story_nudging.zarr/hist`
 const GEN2_VSW_SOURCE = `${PROXY_BASE}/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1`
 
@@ -45,7 +52,7 @@ const TempControls = ({ state, setState }: ControlsProps<TempState>) => {
   const setColormap = useAppStore((s) => s.setColormap)
 
   useEffect(() => {
-    setColormap('RdBu_r')
+    setColormap('reds')
     setClim([250, 300])
   }, [])
 
@@ -66,7 +73,7 @@ export const austriaGen2Temp: Dataset<TempState> = {
   source: GEN2_2T_SOURCE,
   variable: '2t',
   clim: [250, 300],
-  colormap: 'RdBu_r',
+  colormap: 'reds',
   zarrVersion: 3,
   center: [13.5, 47.5],
   zoom: 7,
@@ -101,7 +108,7 @@ const VswControls = ({ state, setState }: ControlsProps<VswState>) => {
   const setColormap = useAppStore((s) => s.setColormap)
 
   useEffect(() => {
-    setColormap('Blues')
+    setColormap('blues')
     setClim([0, 0.6])
   }, [])
 
@@ -132,7 +139,7 @@ export const austriaGen2Vsw: Dataset<VswState> = {
   source: GEN2_VSW_SOURCE,
   variable: 'vsw',
   clim: [0, 0.6],
-  colormap: 'Blues',
+  colormap: 'blues',
   zarrVersion: 3,
   center: [13.5, 47.5],
   zoom: 7,
