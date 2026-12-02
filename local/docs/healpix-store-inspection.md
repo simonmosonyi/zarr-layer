@@ -8,12 +8,12 @@ Claims are marked VERIFIED (from downloaded data) or INFERRED.
 
 ## Stores inspected
 
-| ID | URL |
-|---|---|
-| **main** | `https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr` |
-| **snowDepth** | `.../Austria/IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0_snowDepth.zarr` |
-| **gen2-2t** | `.../2t/zarr/IFS_FESOM_story_nudging.zarr/hist` |
-| **gen2-vsw** | `.../vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1` |
+| ID            | URL                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| **main**      | `https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/Austria/climate-dt-austria.zarr` |
+| **snowDepth** | `.../Austria/IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0_snowDepth.zarr`                                                |
+| **gen2-2t**   | `.../2t/zarr/IFS_FESOM_story_nudging.zarr/hist`                                                               |
+| **gen2-vsw**  | `.../vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1`                                                            |
 
 The main store contains 8 groups (see §3). The snowDepth store returns 404 for all
 standard zarr paths — it is inaccessible and not analysed further (VERIFIED).
@@ -26,6 +26,7 @@ standard zarr paths — it is inaccessible and not analysed further (VERIFIED).
 global HEALPix datasets. VERIFIED (see `docs/healpix-point-cells.md`).
 
 What is true:
+
 - Every stored lat/lon coordinate is **exactly a HEALPix NESTED cell centre**, to
   floating-point precision (maximum deviation < 10⁻¹⁰°). VERIFIED.
 - IFS-FESOM groups and gen2 stores use **order 9** (nside=512, ~12.7 km); ICON and
@@ -36,9 +37,10 @@ What is true:
   within 0.3–3 %. VERIFIED.
 
 What is not true:
+
 - The stores do NOT have a contiguous cell dimension (no `cell`/`ncells`/`ipix` axis).
 - The `pointid`/`points` coordinate values are not HEALPix nested IDs: they are model
-  mesh IDs (ICON), sequential 0…N−1 (IFS-NEMO, gen2), or corrupted indices (_cont).
+  mesh IDs (ICON), sequential 0…N−1 (IFS-NEMO, gen2), or corrupted indices (\_cont).
 - No `dggs`, `grid_mapping_name`, `healpix_nside`, or `multiscales` metadata attributes
   exist. The HEALPix order must come from configuration, not auto-detection. VERIFIED.
 - HealpixMode requires a full contiguous cell dimension with 12×nside² entries —
@@ -50,6 +52,7 @@ HEALPix cell-centre coordinates as explicit float64 lat/lon arrays; it did not r
 them with derived values or re-index to sequential IDs.
 
 **Native model grids** (INFERRED from model names and literature):
+
 - IFS-NEMO: IFS T1279 spectral-Gaussian grid (~9 km)
 - ICON: Icosahedral-hexagonal (ICO) mesh (~5 km), interpolated to HEALPix H1024
 - IFS-FESOM: IFS atmosphere on spectral grid; FESOM2 ocean; land-surface on HEALPix H512
@@ -61,16 +64,16 @@ them with derived values or re-index to sequential IDs.
 Sparse regional subsets of HEALPix NESTED grids, stored as explicit lat/lon coordinate
 arrays rather than as cell IDs. Per-group point counts (VERIFIED):
 
-| Group | N points | Lon range | Lat range | Model |
-|---|---|---|---|---|
-| `IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0` | 2 067 | 9.58–17.07° | 46.42–48.97° | IFS-NEMO |
-| `IFS-NEMO_sfc_CMIP6_hist` | 2 067 | — | — | IFS-NEMO |
-| `IFS-NEMO_sfc_HighResMIP_cont` | 2 013 | — | — | IFS-NEMO |
-| `ICON_sfc_CMIP6_hist` | 2 009 | 9.58–17.07° | 46.42–48.39° | ICON |
-| `ICON_sfc_ScenarioMIP_SSP3-7.0` | 2 079 | — | — | ICON |
-| `IFS-FESOM_sfc_story-nudging_*` | 516–2 063 | — | — | IFS-FESOM |
-| gen2-2t hist | 517 | 9.55–17.02° | 46.47–48.92° | IFS-FESOM |
-| gen2-vsw cont/1 | 517 | 9.55–17.02° | 46.47–48.92° | IFS-FESOM |
+| Group                               | N points  | Lon range   | Lat range    | Model     |
+| ----------------------------------- | --------- | ----------- | ------------ | --------- |
+| `IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0` | 2 067     | 9.58–17.07° | 46.42–48.97° | IFS-NEMO  |
+| `IFS-NEMO_sfc_CMIP6_hist`           | 2 067     | —           | —            | IFS-NEMO  |
+| `IFS-NEMO_sfc_HighResMIP_cont`      | 2 013     | —           | —            | IFS-NEMO  |
+| `ICON_sfc_CMIP6_hist`               | 2 009     | 9.58–17.07° | 46.42–48.39° | ICON      |
+| `ICON_sfc_ScenarioMIP_SSP3-7.0`     | 2 079     | —           | —            | ICON      |
+| `IFS-FESOM_sfc_story-nudging_*`     | 516–2 063 | —           | —            | IFS-FESOM |
+| gen2-2t hist                        | 517       | 9.55–17.02° | 46.47–48.92° | IFS-FESOM |
+| gen2-vsw cont/1                     | 517       | 9.55–17.02° | 46.47–48.92° | IFS-FESOM |
 
 The STAC bbox `[9.47, 46.34, 17.22, 49.04]` encompasses all observed point ranges. VERIFIED.
 
@@ -98,11 +101,13 @@ coordinates and they match the STAC bbox (VERIFIED).
 ## 3.d. Dimensions per variable
 
 **main store** (all groups):
+
 - `2t` (2 m temperature): `[t, pointid]`
 - `tp` (total precipitation): `[t, pointid]`
 - time (`t`) is hourly integer offset from a group-specific epoch (VERIFIED)
 
 **gen2 stores**:
+
 - `2t`: `[realization, time, points]`, shape `[1, 3499, 517]`
 - `vsw` (volumetric soil water): `[realization, time, points]`, shape `[5, 3499, 517]`
 - `realization` = 1 ensemble member for 2t, 5 for vsw
@@ -133,6 +138,7 @@ chunk along the point axis:
 
 One compressed chunk spans ALL time steps for 100 points.
 First chunk compressed sizes (VERIFIED):
+
 - `ICON_sfc_CMIP6_hist/2t`: **57.5 MB** compressed
 - `IFS-NEMO_sfc_ScenarioMIP_SSP3-7.0/2t`: **60.0 MB** compressed
 
@@ -140,6 +146,7 @@ Reading one time step across all points requires downloading all 21 chunks = **~
 This chunking is designed for point time-series access, not map rendering.
 
 **gen2 store chunk layout** (better):
+
 ```
 2t:  shape [1, 3499, 517]  chunks [1, 100, 517] → 35 chunks  → 0.17 MB/chunk
 vsw: shape [5, 3499, 517]  chunks [5, 100, 517] → 35 chunks  → 0.96 MB/chunk
@@ -150,7 +157,7 @@ browser use if serving single time steps.
 
 **Would HealpixMode accept any of these stores?**
 
-**No.** HealpixMode._loadAndBuild (`healpix-mode.ts:295`) would fail with:
+**No.** HealpixMode.\_loadAndBuild (`healpix-mode.ts:295`) would fail with:
 
 1. `HealpixMode: cannot find cell dimension in [t, pointid]. Expected a dimension of size 12*nside².`
    — no dimension named `cell`/`cells`/`ncells`/`cix`/`ipix`; dimension size 2067 ≠ 12×nside² for
@@ -159,7 +166,7 @@ browser use if serving single time steps.
 2. If cell dim were somehow found (it won't be): chunk size 100 is not a power of 4,
    so `HealpixMode: chunk size 100 is not a power of 4 (4^m)` would follow.
 
-3. _detectHealpix (`zarr-store.ts:869`) would not set `multiscaleType='healpix'` at all
+3. \_detectHealpix (`zarr-store.ts:869`) would not set `multiscaleType='healpix'` at all
    because no matching metadata pattern exists (no `dggs`, no CF CRS variable, no
    `multiscales.layout`). ZarrLayer would instantiate UntiledMode, which would then fail
    because the array has no lat/lon dimension it can use for a 2-D raster.
@@ -170,15 +177,15 @@ browser use if serving single time steps.
 
 ## 3.f. Metadata and codec details
 
-| Property | main store | gen2 stores |
-|---|---|---|
-| Zarr version | 3 | 3 |
-| Consolidated | yes (inline in zarr.json) | yes |
-| Compression | zstd level 0, no checksum | zstd level 0, no checksum |
-| Byte order | little-endian | little-endian |
-| dggs / multiscales | absent | absent |
-| Grid mapping | absent | absent |
-| Root attrs | empty `{}` | ECMWF MARS dict (activity, class, experiment, …) |
+| Property           | main store                | gen2 stores                                      |
+| ------------------ | ------------------------- | ------------------------------------------------ |
+| Zarr version       | 3                         | 3                                                |
+| Consolidated       | yes (inline in zarr.json) | yes                                              |
+| Compression        | zstd level 0, no checksum | zstd level 0, no checksum                        |
+| Byte order         | little-endian             | little-endian                                    |
+| dggs / multiscales | absent                    | absent                                           |
+| Grid mapping       | absent                    | absent                                           |
+| Root attrs         | empty `{}`                | ECMWF MARS dict (activity, class, experiment, …) |
 
 gen2 root attributes (`activity`, `class`, `dataset`, `experiment`, `expver`, `generation`,
 `levtype`, `model`, `realization`, `resolution`, `stream`, `type`, `number`, `step`, `date`)
@@ -194,12 +201,12 @@ with zstandard decoder returned valid float64 values).
 
 VERIFIED from consolidated zarr.json and one gen2 2t chunk:
 
-| Variable | units | long_name | fill_value | _FillValue attr | value range (sample) |
-|---|---|---|---|---|---|
-| `2t` (main) | — | — | NaN | `AAAAAAAA+H8=` (NaN in base64 IEEE754) | — (chunk too large) |
-| `tp` (main) | — | — | NaN | NaN base64 | — |
-| `2t` (gen2) | K | 2t | NaN | NaN base64 | 245.4–293.2 K |
-| `vsw` (gen2) | m³ m⁻³ | vsw | NaN | NaN base64 | 0.09–0.68 |
+| Variable     | units  | long_name | fill_value | \_FillValue attr                       | value range (sample) |
+| ------------ | ------ | --------- | ---------- | -------------------------------------- | -------------------- |
+| `2t` (main)  | —      | —         | NaN        | `AAAAAAAA+H8=` (NaN in base64 IEEE754) | — (chunk too large)  |
+| `tp` (main)  | —      | —         | NaN        | NaN base64                             | —                    |
+| `2t` (gen2)  | K      | 2t        | NaN        | NaN base64                             | 245.4–293.2 K        |
+| `vsw` (gen2) | m³ m⁻³ | vsw       | NaN        | NaN base64                             | 0.09–0.68            |
 
 No `scale_factor` or `add_offset` attributes — values are stored as raw float64. VERIFIED.
 The `_FillValue` attribute is base64-encoded IEEE 754 NaN (consistent with zarr v3
@@ -210,11 +217,13 @@ convention for NaN fill values in JSON). VERIFIED.
 ## 3.h. Data volume
 
 **main store, one time step, all points**:
+
 - Reading any single time step requires 1 chunk per 100 points: ceil(2067/100) = 21 chunks
 - Each chunk is 24–60 MB compressed (the entire time axis in one chunk)
 - Total per time step: **~0.5–1.3 GB** compressed transfer. Not viable for map rendering.
 
 **gen2 store, one time step, all points**:
+
 - 517 points fit in one chunk (chunk_shape[2] = 517 = N_points)
 - Exactly 1 chunk download per time step: **0.17 MB** (2t) or **0.96 MB** (vsw × 5 realizations)
 - Total chunk requests to read all time steps: 35 chunks per realization. VERIFIED.
@@ -246,14 +255,14 @@ VERIFIED.
 
 ## 4. What zarr-layer and the explorer must change
 
-| # | What | Why needed | Effort |
-|---|---|---|---|
-| **1** | **HealpixCellsMode** | A new rendering mode for sparse regional HEALPix subsets. Builds one quad per cell from `ang2pixNest` + `blockCornerAngNest`; uploads one R32F texel per cell; reuses the existing colormap/shader path. The HEALPix order and lat/lon array names come from configuration. | Medium |
-| **2** | **`healpixCells` layer option in ZarrLayerOptions** | The stores have no metadata that marks them as HEALPix. The order must be supplied by the caller. | Small |
-| **3** | **Rechunked or cached tiles for main store** | Main store time chunks are 24–60 MB each; reading a single time step downloads ~1 GB. Either the data must be rechunked (time-first, all points) or a tile cache must be built server-side. This is a data hosting issue, not a zarr-layer issue. | Large (data re-processing) |
-| **4** | **Ensemble (realization) dimension selector** | gen2-vsw has a `realization` axis (5 members). The selector needs to support picking a realization. | Small–Medium |
-| **5** | **Group selector for multi-model store** | The main store has 8 groups (IFS-NEMO/ICON × scenario). | Small (config) |
-| **6** | **CORS on objects.eodc.eu** | Without CORS headers, all in-browser reads must go through the EODC proxy. The proxy is already implemented; activate it in the Next.js rewrite config. | Trivial (config) |
+| #     | What                                                | Why needed                                                                                                                                                                                                                                                                  | Effort                     |
+| ----- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| **1** | **HealpixCellsMode**                                | A new rendering mode for sparse regional HEALPix subsets. Builds one quad per cell from `ang2pixNest` + `blockCornerAngNest`; uploads one R32F texel per cell; reuses the existing colormap/shader path. The HEALPix order and lat/lon array names come from configuration. | Medium                     |
+| **2** | **`healpixCells` layer option in ZarrLayerOptions** | The stores have no metadata that marks them as HEALPix. The order must be supplied by the caller.                                                                                                                                                                           | Small                      |
+| **3** | **Rechunked or cached tiles for main store**        | Main store time chunks are 24–60 MB each; reading a single time step downloads ~1 GB. Either the data must be rechunked (time-first, all points) or a tile cache must be built server-side. This is a data hosting issue, not a zarr-layer issue.                           | Large (data re-processing) |
+| **4** | **Ensemble (realization) dimension selector**       | gen2-vsw has a `realization` axis (5 members). The selector needs to support picking a realization.                                                                                                                                                                         | Small–Medium               |
+| **5** | **Group selector for multi-model store**            | The main store has 8 groups (IFS-NEMO/ICON × scenario).                                                                                                                                                                                                                     | Small (config)             |
+| **6** | **CORS on objects.eodc.eu**                         | Without CORS headers, all in-browser reads must go through the EODC proxy. The proxy is already implemented; activate it in the Next.js rewrite config.                                                                                                                     | Trivial (config)           |
 
 **Bottom line**: The Austria Climate DT stores are sparse regional subsets of HEALPix
 grids. The HEALPix cell geometry can be recovered from the stored lat/lon coordinates

@@ -328,101 +328,52 @@
       "id": "vsw-sn-hist-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/1",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -434,21 +385,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -458,20 +402,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -494,16 +432,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 955590,
           "5": 982075,
@@ -562,101 +491,52 @@
       "id": "vsw-sn-hist-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/2",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -668,21 +548,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -692,20 +565,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -728,12 +595,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          11,
-          23,
-          34
-        ],
+        "chunks_downloaded": [0, 11, 23, 34],
         "chunk_sizes_bytes": {
           "0": 975579,
           "11": 976420,
@@ -781,101 +643,52 @@
       "id": "vsw-sn-hist-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/hist/3",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -887,21 +700,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -911,20 +717,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -947,12 +747,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          11,
-          23,
-          34
-        ],
+        "chunks_downloaded": [0, 11, 23, 34],
         "chunk_sizes_bytes": {
           "0": 923417,
           "11": 981345,
@@ -1000,101 +795,52 @@
       "id": "vsw-sn-cont-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/1",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -1106,21 +852,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -1130,20 +869,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -1166,16 +899,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 958148,
           "5": 976329,
@@ -1234,101 +958,52 @@
       "id": "vsw-sn-cont-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/2",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -1340,21 +1015,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -1364,20 +1032,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -1400,12 +1062,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          11,
-          23,
-          34
-        ],
+        "chunks_downloaded": [0, 11, 23, 34],
         "chunk_sizes_bytes": {
           "0": 979476,
           "11": 987236,
@@ -1453,101 +1110,52 @@
       "id": "vsw-sn-cont-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/cont/3",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -1559,21 +1167,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -1583,20 +1184,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -1619,12 +1214,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          11,
-          23,
-          34
-        ],
+        "chunks_downloaded": [0, 11, 23, 34],
         "chunk_sizes_bytes": {
           "0": 910855,
           "11": 970714,
@@ -1672,101 +1262,52 @@
       "id": "vsw-sn-Tplus2-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/1",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -1778,21 +1319,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -1802,20 +1336,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -1838,16 +1366,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 947386,
           "5": 987315,
@@ -1906,101 +1425,52 @@
       "id": "vsw-sn-Tplus2-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/2",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -2012,21 +1482,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -2036,20 +1499,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -2072,12 +1529,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          11,
-          23,
-          34
-        ],
+        "chunks_downloaded": [0, 11, 23, 34],
         "chunk_sizes_bytes": {
           "0": 971632,
           "11": 991084,
@@ -2125,101 +1577,52 @@
       "id": "vsw-sn-Tplus2-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K/3",
       "variable": {
-        "shape": [
-          5,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "shape": [5, 3499, 517],
+        "chunk_shape": [5, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -2231,21 +1634,14 @@
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        5
-      ],
+      "realization_shape": [5],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -2255,20 +1651,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -2291,12 +1681,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          11,
-          23,
-          34
-        ],
+        "chunks_downloaded": [0, 11, 23, 34],
         "chunk_sizes_bytes": {
           "0": 950229,
           "11": 981570,
@@ -2344,32 +1729,16 @@
       "id": "2t-sn-hist",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/hist",
       "variable": {
-        "shape": [
-          1,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          1,
-          100,
-          517
-        ],
+        "shape": [1, 3499, 517],
+        "chunk_shape": [1, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "2t": {
-          "shape": [
-            1,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            1,
-            100,
-            517
-          ],
+          "shape": [1, 3499, 517],
+          "chunk_shape": [1, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -2380,91 +1749,51 @@
           ]
         },
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            1
-          ],
-          "chunk_shape": [
-            1
-          ],
+          "shape": [1],
+          "chunk_shape": [1],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3499
-          ],
+          "shape": [3499],
+          "chunk_shape": [3499],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        1
-      ],
+      "realization_shape": [1],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -2474,20 +1803,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          0.0
-        ],
+        "unique_values": [0.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -2510,16 +1833,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 172473,
           "5": 173128,
@@ -2578,32 +1892,16 @@
       "id": "2t-sn-cont",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/cont",
       "variable": {
-        "shape": [
-          1,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          1,
-          100,
-          517
-        ],
+        "shape": [1, 3499, 517],
+        "chunk_shape": [1, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "2t": {
-          "shape": [
-            1,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            1,
-            100,
-            517
-          ],
+          "shape": [1, 3499, 517],
+          "chunk_shape": [1, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -2614,91 +1912,51 @@
           ]
         },
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            1
-          ],
-          "chunk_shape": [
-            1
-          ],
+          "shape": [1],
+          "chunk_shape": [1],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3499
-          ],
+          "shape": [3499],
+          "chunk_shape": [3499],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        1
-      ],
+      "realization_shape": [1],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -2708,20 +1966,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          0.0
-        ],
+        "unique_values": [0.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -2744,16 +1996,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 172147,
           "5": 173692,
@@ -2812,32 +2055,16 @@
       "id": "2t-sn-Tplus2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/2t/zarr/IFS_FESOM_story_nudging.zarr/Tplus2.0K",
       "variable": {
-        "shape": [
-          1,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          1,
-          100,
-          517
-        ],
+        "shape": [1, 3499, 517],
+        "chunk_shape": [1, 100, 517],
         "dtype": "float64",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "2t": {
-          "shape": [
-            1,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            1,
-            100,
-            517
-          ],
+          "shape": [1, 3499, 517],
+          "chunk_shape": [1, 100, 517],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -2848,91 +2075,51 @@
           ]
         },
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            1
-          ],
-          "chunk_shape": [
-            1
-          ],
+          "shape": [1],
+          "chunk_shape": [1],
           "dtype": "int64",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3499
-          ],
+          "shape": [3499],
+          "chunk_shape": [3499],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        1
-      ],
+      "realization_shape": [1],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 6.735555374549487e-13,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -2942,20 +2129,14 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          517
-        ],
+        "shape": [517],
         "dtype": "float64",
-        "unique_values": [
-          0.0
-        ],
+        "unique_values": [0.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -2978,16 +2159,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 172652,
           "5": 171882,
@@ -3046,114 +2218,59 @@
       "id": "sd-sn-hist",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/sd/zarr/IFS_FESOM_story_nudging.zarr/hist",
       "variable": {
-        "shape": [
-          1,
-          3499,
-          517
-        ],
-        "chunk_shape": [
-          1,
-          100,
-          517
-        ],
+        "shape": [1, 3499, 517],
+        "chunk_shape": [1, 100, 517],
         "dtype": "float32",
         "ndim": 3,
         "n_time_chunks": 35
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int64",
           "attrs_keys": []
         },
         "realization": {
-          "shape": [
-            1
-          ],
-          "chunk_shape": [
-            1
-          ],
+          "shape": [1],
+          "chunk_shape": [1],
           "dtype": "int64",
           "attrs_keys": []
         },
         "sd": {
-          "shape": [
-            1,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            1,
-            100,
-            517
-          ],
+          "shape": [1, 3499, 517],
+          "chunk_shape": [1, 100, 517],
           "dtype": "float32",
-          "attrs_keys": [
-            "long_name",
-            "units",
-            "coordinates",
-            "_FillValue"
-          ]
+          "attrs_keys": ["long_name", "units", "coordinates", "_FillValue"]
         },
         "time": {
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3499
-          ],
+          "shape": [3499],
+          "chunk_shape": [3499],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         }
       },
       "n_points": 517,
-      "realization_shape": [
-        1
-      ],
+      "realization_shape": [1],
       "healpix": {
         "n_rows": 517,
         "n_unique_cells": 517,
         "n_duplicates": 0,
         "verified_order": 9,
         "max_deviation_deg": 2.5618982671915014e-14,
-        "bbox_lonlatminmax": [
-          9.5514,
-          46.4735,
-          17.0243,
-          48.9228
-        ],
+        "bbox_lonlatminmax": [9.5514, 46.4735, 17.0243, 48.9228],
         "area_km2": 83829.0
       },
       "time": {
@@ -3163,9 +2280,7 @@
         "n_steps": 3499,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2017-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
@@ -3189,16 +2304,7 @@
       "seasonal_stats": {
         "dtype_note": "float32 (script used wrong float64; these values are correct)",
         "units": "kg m**-2 (snow depth water equivalent; 1 kg/m2 \u2248 1 mm water)",
-        "chunks_downloaded": [
-          0,
-          5,
-          10,
-          15,
-          19,
-          24,
-          29,
-          34
-        ],
+        "chunks_downloaded": [0, 5, 10, 15, 19, 24, 29, 34],
         "chunk_sizes_bytes": {
           "0": 138405,
           "5": 7678,
@@ -3258,87 +2364,46 @@
       "id": "vsw-nemo-hist-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/1",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -3357,12 +2422,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -3372,20 +2432,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -3408,16 +2462,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          13,
-          26,
-          39,
-          52,
-          65,
-          78,
-          91
-        ],
+        "chunks_downloaded": [0, 13, 26, 39, 52, 65, 78, 91],
         "chunk_sizes_bytes": {
           "0": 748047,
           "13": 773091,
@@ -3476,87 +2521,46 @@
       "id": "vsw-nemo-hist-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/2",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -3575,12 +2579,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -3590,20 +2589,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -3626,12 +2619,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          30,
-          61,
-          91
-        ],
+        "chunks_downloaded": [0, 30, 61, 91],
         "chunk_sizes_bytes": {
           "0": 743891,
           "30": 763766,
@@ -3686,87 +2674,46 @@
       "id": "vsw-nemo-hist-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/hist/3",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -3785,12 +2732,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -3800,20 +2742,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -3836,12 +2772,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          30,
-          61,
-          91
-        ],
+        "chunks_downloaded": [0, 30, 61, 91],
         "chunk_sizes_bytes": {
           "0": 759030,
           "30": 769506,
@@ -3896,87 +2827,46 @@
       "id": "vsw-nemo-ssp3-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/SSP3-7.0/1",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -3995,12 +2885,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -4010,20 +2895,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -4046,16 +2925,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          18,
-          36,
-          54,
-          73,
-          91,
-          109,
-          127
-        ],
+        "chunks_downloaded": [0, 18, 36, 54, 73, 91, 109, 127],
         "chunk_sizes_bytes": {
           "0": 746937,
           "18": 750139,
@@ -4107,87 +2977,46 @@
       "id": "vsw-nemo-ssp3-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/SSP3-7.0/2",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -4206,12 +3035,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -4221,20 +3045,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -4257,12 +3075,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          42,
-          85,
-          127
-        ],
+        "chunks_downloaded": [0, 42, 85, 127],
         "chunk_sizes_bytes": {
           "0": 743278,
           "42": 784165,
@@ -4317,87 +3130,46 @@
       "id": "vsw-nemo-ssp3-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-NEMO.zarr/SSP3-7.0/3",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -4416,12 +3188,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -4431,20 +3198,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -4467,12 +3228,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          42,
-          85,
-          127
-        ],
+        "chunks_downloaded": [0, 42, 85, 127],
         "chunk_sizes_bytes": {
           "0": 769767,
           "42": 787307,
@@ -4527,87 +3283,46 @@
       "id": "vsw-fesom-hist-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/1",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -4626,12 +3341,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -4641,20 +3351,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -4677,16 +3381,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          13,
-          26,
-          39,
-          52,
-          65,
-          78,
-          91
-        ],
+        "chunks_downloaded": [0, 13, 26, 39, 52, 65, 78, 91],
         "chunk_sizes_bytes": {
           "0": 754241,
           "13": 764483,
@@ -4745,87 +3440,46 @@
       "id": "vsw-fesom-hist-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/2",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -4844,12 +3498,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -4859,20 +3508,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -4895,12 +3538,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          30,
-          61,
-          91
-        ],
+        "chunks_downloaded": [0, 30, 61, 91],
         "chunk_sizes_bytes": {
           "0": 752629,
           "30": 767076,
@@ -4955,87 +3593,46 @@
       "id": "vsw-fesom-hist-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/hist/3",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -5054,12 +3651,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -5069,20 +3661,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -5105,12 +3691,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          30,
-          61,
-          91
-        ],
+        "chunks_downloaded": [0, 30, 61, 91],
         "chunk_sizes_bytes": {
           "0": 766055,
           "30": 767913,
@@ -5165,87 +3746,46 @@
       "id": "vsw-fesom-ssp3-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/SSP3-7.0/1",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -5264,12 +3804,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -5279,20 +3814,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -5315,16 +3844,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          18,
-          36,
-          54,
-          73,
-          91,
-          109,
-          127
-        ],
+        "chunks_downloaded": [0, 18, 36, 54, 73, 91, 109, 127],
         "chunk_sizes_bytes": {
           "0": 759656,
           "18": 766553,
@@ -5376,87 +3896,46 @@
       "id": "vsw-fesom-ssp3-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/SSP3-7.0/2",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -5475,12 +3954,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -5490,20 +3964,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -5526,12 +3994,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          42,
-          85,
-          127
-        ],
+        "chunks_downloaded": [0, 42, 85, 127],
         "chunk_sizes_bytes": {
           "0": 758656,
           "42": 776357,
@@ -5586,87 +4049,46 @@
       "id": "vsw-fesom-ssp3-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/IFS-FESOM.zarr/SSP3-7.0/3",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -5685,12 +4107,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -5700,20 +4117,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -5736,12 +4147,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          42,
-          85,
-          127
-        ],
+        "chunks_downloaded": [0, 42, 85, 127],
         "chunk_sizes_bytes": {
           "0": 776574,
           "42": 793189,
@@ -5796,87 +4202,46 @@
       "id": "vsw-icon-hist-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/1",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -5895,12 +4260,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -5910,20 +4270,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -5946,16 +4300,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          13,
-          26,
-          39,
-          52,
-          65,
-          78,
-          91
-        ],
+        "chunks_downloaded": [0, 13, 26, 39, 52, 65, 78, 91],
         "chunk_sizes_bytes": {
           "0": 495522,
           "13": 533059,
@@ -6014,87 +4359,46 @@
       "id": "vsw-icon-hist-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/2",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -6113,12 +4417,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -6128,20 +4427,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -6164,12 +4457,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          30,
-          61,
-          91
-        ],
+        "chunks_downloaded": [0, 30, 61, 91],
         "chunk_sizes_bytes": {
           "0": 519928,
           "30": 532252,
@@ -6224,87 +4512,46 @@
       "id": "vsw-icon-hist-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/hist/3",
       "variable": {
-        "shape": [
-          9131,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [9131, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 92
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -6323,12 +4570,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -6338,20 +4580,14 @@
         "n_steps": 9131,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 1990-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -6374,12 +4610,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          30,
-          61,
-          91
-        ],
+        "chunks_downloaded": [0, 30, 61, 91],
         "chunk_sizes_bytes": {
           "0": 498731,
           "30": 468047,
@@ -6434,87 +4665,46 @@
       "id": "vsw-icon-ssp3-1",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/SSP3-7.0/1",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -6533,12 +4723,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -6548,20 +4733,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          1.0
-        ],
+        "unique_values": [1.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -6584,16 +4763,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          18,
-          36,
-          54,
-          73,
-          91,
-          109,
-          127
-        ],
+        "chunks_downloaded": [0, 18, 36, 54, 73, 91, 109, 127],
         "chunk_sizes_bytes": {
           "0": 497473,
           "18": 504476,
@@ -6645,87 +4815,46 @@
       "id": "vsw-icon-ssp3-2",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/SSP3-7.0/2",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -6744,12 +4873,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -6759,20 +4883,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          2.0
-        ],
+        "unique_values": [2.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -6795,12 +4913,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          42,
-          85,
-          127
-        ],
+        "chunks_downloaded": [0, 42, 85, 127],
         "chunk_sizes_bytes": {
           "0": 522540,
           "42": 540185,
@@ -6855,87 +4968,46 @@
       "id": "vsw-icon-ssp3-3",
       "url": "https://objects.eodc.eu/68e13833a1624f43ba2cac01376a18af:destine-climate-dt/vsw/zarr/ICON2.zarr/SSP3-7.0/3",
       "variable": {
-        "shape": [
-          12784,
-          2067
-        ],
-        "chunk_shape": [
-          100,
-          2067
-        ],
+        "shape": [12784, 2067],
+        "chunk_shape": [100, 2067],
         "dtype": "float64",
         "ndim": 2,
         "n_time_chunks": 128
       },
       "arrays_summary": {
         "latitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "levelist": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "longitude": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
-          "attrs_keys": [
-            "_FillValue"
-          ]
+          "attrs_keys": ["_FillValue"]
         },
         "points": {
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs_keys": []
         },
         "time": {
-          "shape": [
-            12784
-          ],
-          "chunk_shape": [
-            12784
-          ],
+          "shape": [12784],
+          "chunk_shape": [12784],
           "dtype": "int32",
-          "attrs_keys": [
-            "units",
-            "calendar"
-          ]
+          "attrs_keys": ["units", "calendar"]
         },
         "vsw": {
-          "shape": [
-            12784,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [12784, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs_keys": [
             "type",
@@ -6954,12 +5026,7 @@
         "n_duplicates": 0,
         "verified_order": 10,
         "max_deviation_deg": 6.80047772233971e-13,
-        "bbox_lonlatminmax": [
-          9.5797,
-          46.4243,
-          17.069,
-          48.9716
-        ],
+        "bbox_lonlatminmax": [9.5797, 46.4243, 17.069, 48.9716],
         "area_km2": 83788.5
       },
       "time": {
@@ -6969,20 +5036,14 @@
         "n_steps": 12784,
         "all_daily": true,
         "gap_positions": [],
-        "step_sizes_unique": [
-          1
-        ],
+        "step_sizes_unique": [1],
         "units": "days since 2015-01-01T12:00:00",
         "calendar": "proleptic_gregorian"
       },
       "levelist": {
-        "shape": [
-          2067
-        ],
+        "shape": [2067],
         "dtype": "float64",
-        "unique_values": [
-          3.0
-        ],
+        "unique_values": [3.0],
         "attrs": {
           "_FillValue": "AAAAAAAA+H8="
         }
@@ -7005,12 +5066,7 @@
         }
       },
       "seasonal_stats": {
-        "chunks_downloaded": [
-          0,
-          42,
-          85,
-          127
-        ],
+        "chunks_downloaded": [0, 42, 85, 127],
         "chunk_sizes_bytes": {
           "0": 518083,
           "42": 440434,

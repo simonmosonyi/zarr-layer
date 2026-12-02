@@ -334,16 +334,8 @@
       "arrays": {
         "2t": {
           "key": "2t",
-          "shape": [
-            1,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            1,
-            100,
-            517
-          ],
+          "shape": [1, 3499, 517],
+          "chunk_shape": [1, 100, 517],
           "dtype": "float64",
           "attrs": {
             "units": "K",
@@ -353,12 +345,8 @@
         },
         "latitude": {
           "key": "latitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -366,12 +354,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -379,12 +363,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -392,34 +372,22 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs": {}
         },
         "realization": {
           "key": "realization",
-          "shape": [
-            1
-          ],
-          "chunk_shape": [
-            1
-          ],
+          "shape": [1],
+          "chunk_shape": [1],
           "dtype": "int64",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3499
-          ],
+          "shape": [3499],
+          "chunk_shape": [3499],
           "dtype": "int32",
           "attrs": {
             "units": "days since 2017-01-01T12:00:00",
@@ -428,27 +396,15 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          1,
-          3499,
-          517
-        ],
-        "variable_chunk_shape": [
-          1,
-          100,
-          517
-        ],
+        "variable_shape": [1, 3499, 517],
+        "variable_chunk_shape": [1, 100, 517],
         "variable_dtype": "float64",
-        "time_shape": [
-          3499
-        ],
+        "time_shape": [3499],
         "time_attrs": {
           "units": "days since 2017-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
         },
-        "realization_shape": [
-          1
-        ],
+        "realization_shape": [1],
         "n_points_latitude": 517,
         "n_points_longitude": 517
       },
@@ -470,12 +426,8 @@
       "arrays": {
         "latitude": {
           "key": "latitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -483,12 +435,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -496,12 +444,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -509,34 +453,22 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs": {}
         },
         "realization": {
           "key": "realization",
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
           "attrs": {
             "units": "days since 2017-01-01T12:00:00",
@@ -545,16 +477,8 @@
         },
         "vsw": {
           "key": "vsw",
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs": {
             "units": "m**3 m**-3",
@@ -564,27 +488,15 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          5,
-          3499,
-          517
-        ],
-        "variable_chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "variable_shape": [5, 3499, 517],
+        "variable_chunk_shape": [5, 100, 517],
         "variable_dtype": "float64",
-        "time_shape": [
-          3499
-        ],
+        "time_shape": [3499],
         "time_attrs": {
           "units": "days since 2017-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
         },
-        "realization_shape": [
-          5
-        ],
+        "realization_shape": [5],
         "n_points_latitude": 517,
         "n_points_longitude": 517
       },
@@ -614,12 +526,8 @@
       "arrays": {
         "latitude": {
           "key": "latitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -627,12 +535,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -640,12 +544,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -653,34 +553,22 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs": {}
         },
         "realization": {
           "key": "realization",
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
           "attrs": {
             "units": "days since 2017-01-01T12:00:00",
@@ -689,16 +577,8 @@
         },
         "vsw": {
           "key": "vsw",
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs": {
             "units": "m**3 m**-3",
@@ -708,27 +588,15 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          5,
-          3499,
-          517
-        ],
-        "variable_chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "variable_shape": [5, 3499, 517],
+        "variable_chunk_shape": [5, 100, 517],
         "variable_dtype": "float64",
-        "time_shape": [
-          3499
-        ],
+        "time_shape": [3499],
         "time_attrs": {
           "units": "days since 2017-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
         },
-        "realization_shape": [
-          5
-        ],
+        "realization_shape": [5],
         "n_points_latitude": 517,
         "n_points_longitude": 517
       },
@@ -758,12 +626,8 @@
       "arrays": {
         "latitude": {
           "key": "latitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -771,12 +635,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -784,12 +644,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -797,34 +653,22 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            517
-          ],
-          "chunk_shape": [
-            517
-          ],
+          "shape": [517],
+          "chunk_shape": [517],
           "dtype": "int32",
           "attrs": {}
         },
         "realization": {
           "key": "realization",
-          "shape": [
-            5
-          ],
-          "chunk_shape": [
-            5
-          ],
+          "shape": [5],
+          "chunk_shape": [5],
           "dtype": "int64",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            3499
-          ],
-          "chunk_shape": [
-            3287
-          ],
+          "shape": [3499],
+          "chunk_shape": [3287],
           "dtype": "int32",
           "attrs": {
             "units": "days since 2017-01-01T12:00:00",
@@ -833,16 +677,8 @@
         },
         "vsw": {
           "key": "vsw",
-          "shape": [
-            5,
-            3499,
-            517
-          ],
-          "chunk_shape": [
-            5,
-            100,
-            517
-          ],
+          "shape": [5, 3499, 517],
+          "chunk_shape": [5, 100, 517],
           "dtype": "float64",
           "attrs": {
             "units": "m**3 m**-3",
@@ -852,27 +688,15 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          5,
-          3499,
-          517
-        ],
-        "variable_chunk_shape": [
-          5,
-          100,
-          517
-        ],
+        "variable_shape": [5, 3499, 517],
+        "variable_chunk_shape": [5, 100, 517],
         "variable_dtype": "float64",
-        "time_shape": [
-          3499
-        ],
+        "time_shape": [3499],
         "time_attrs": {
           "units": "days since 2017-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
         },
-        "realization_shape": [
-          5
-        ],
+        "realization_shape": [5],
         "n_points_latitude": 517,
         "n_points_longitude": 517
       },
@@ -902,12 +726,8 @@
       "arrays": {
         "latitude": {
           "key": "latitude",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -915,12 +735,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -928,12 +744,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -941,23 +753,15 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
           "attrs": {
             "units": "days since 1990-01-01T12:00:00",
@@ -966,14 +770,8 @@
         },
         "vsw": {
           "key": "vsw",
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs": {
             "units": "m**3 m**-3",
@@ -983,18 +781,10 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          9131,
-          2067
-        ],
-        "variable_chunk_shape": [
-          100,
-          2067
-        ],
+        "variable_shape": [9131, 2067],
+        "variable_chunk_shape": [100, 2067],
         "variable_dtype": "float64",
-        "time_shape": [
-          9131
-        ],
+        "time_shape": [9131],
         "time_attrs": {
           "units": "days since 1990-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
@@ -1028,12 +818,8 @@
       "arrays": {
         "latitude": {
           "key": "latitude",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -1041,12 +827,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -1054,12 +836,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -1067,23 +845,15 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
           "attrs": {
             "units": "days since 1990-01-01T12:00:00",
@@ -1092,14 +862,8 @@
         },
         "vsw": {
           "key": "vsw",
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs": {
             "units": "m**3 m**-3",
@@ -1109,18 +873,10 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          9131,
-          2067
-        ],
-        "variable_chunk_shape": [
-          100,
-          2067
-        ],
+        "variable_shape": [9131, 2067],
+        "variable_chunk_shape": [100, 2067],
         "variable_dtype": "float64",
-        "time_shape": [
-          9131
-        ],
+        "time_shape": [9131],
         "time_attrs": {
           "units": "days since 1990-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
@@ -1154,12 +910,8 @@
       "arrays": {
         "latitude": {
           "key": "latitude",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -1167,12 +919,8 @@
         },
         "levelist": {
           "key": "levelist",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -1180,12 +928,8 @@
         },
         "longitude": {
           "key": "longitude",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "float64",
           "attrs": {
             "_FillValue": "AAAAAAAA+H8="
@@ -1193,23 +937,15 @@
         },
         "points": {
           "key": "points",
-          "shape": [
-            2067
-          ],
-          "chunk_shape": [
-            2067
-          ],
+          "shape": [2067],
+          "chunk_shape": [2067],
           "dtype": "int32",
           "attrs": {}
         },
         "time": {
           "key": "time",
-          "shape": [
-            9131
-          ],
-          "chunk_shape": [
-            9131
-          ],
+          "shape": [9131],
+          "chunk_shape": [9131],
           "dtype": "int32",
           "attrs": {
             "units": "days since 1990-01-01T12:00:00",
@@ -1218,14 +954,8 @@
         },
         "vsw": {
           "key": "vsw",
-          "shape": [
-            9131,
-            2067
-          ],
-          "chunk_shape": [
-            100,
-            2067
-          ],
+          "shape": [9131, 2067],
+          "chunk_shape": [100, 2067],
           "dtype": "float64",
           "attrs": {
             "units": "m**3 m**-3",
@@ -1235,18 +965,10 @@
         }
       },
       "summary": {
-        "variable_shape": [
-          9131,
-          2067
-        ],
-        "variable_chunk_shape": [
-          100,
-          2067
-        ],
+        "variable_shape": [9131, 2067],
+        "variable_chunk_shape": [100, 2067],
         "variable_dtype": "float64",
-        "time_shape": [
-          9131
-        ],
+        "time_shape": [9131],
         "time_attrs": {
           "units": "days since 1990-01-01T12:00:00",
           "calendar": "proleptic_gregorian"
