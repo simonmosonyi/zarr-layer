@@ -33,6 +33,8 @@ import type {
 import type { ZarrMode, RenderContext } from './zarr-mode'
 import { TiledMode } from './tiled-mode'
 import { UntiledMode } from './untiled-mode'
+import { HealpixMode } from './healpix/healpix-mode'
+import { HealpixCellsMode } from './healpix/healpix-cells-mode'
 import {
   computeWorldOffsets,
   resolveProjectionParams,
@@ -185,6 +187,8 @@ export class ZarrLayer {
   private transformRequest: TransformRequest | undefined
   private customStore: Readable | undefined
   private renderPoles: boolean
+  private healpixGridN: number | undefined
+  private healpixCells: ZarrLayerOptions['healpixCells']
   private lastIsGlobe: boolean | null = null
   private usingDirectMapboxGlobePath: boolean = false
   private mapboxDirectGlobePathAvailable: boolean = false
@@ -302,6 +306,8 @@ export class ZarrLayer {
     transformRequest,
     store,
     renderPoles = false,
+    healpixGridN,
+    healpixCells,
   }: ZarrLayerOptions) {
     if (!id) {
       throw new Error('[ZarrLayer] id is required')
@@ -376,6 +382,8 @@ export class ZarrLayer {
     this.transformRequest = transformRequest
     this.customStore = store
     this.renderPoles = renderPoles
+    this.healpixGridN = healpixGridN
+    this.healpixCells = healpixCells
   }
 
   private emitLoadingState(): void {
@@ -587,7 +595,23 @@ export class ZarrLayer {
     // - 'tiled' = OME-NGFF style with slippy map tile convention
     // - 'untiled' = zarr-conventions/multiscales format or single-level
     // - 'none' = single-level dataset (also uses UntiledMode)
-    if (desc.multiscaleType === 'tiled') {
+    if (this.healpixCells) {
+      this.mode = new HealpixCellsMode(
+        this.zarrStore,
+        this.variables[0],
+        this.normalizedSelector,
+        this.fixedDataScale,
+        this.healpixCells
+      )
+    } else if (desc.multiscaleType === 'healpix') {
+      this.mode = new HealpixMode(
+        this.zarrStore,
+        this.variables[0],
+        this.normalizedSelector,
+        this.fixedDataScale,
+        this.healpixGridN !== undefined ? { gridN: this.healpixGridN } : {}
+      )
+    } else if (desc.multiscaleType === 'tiled') {
       this.mode = new TiledMode(
         this.zarrStore,
         this.variables[0],
@@ -964,6 +988,24 @@ export class ZarrLayer {
   setTimeMeanData(result: TimeMeanResult | null): void {
     this.mode?.setTimeMeanData?.(result)
     this.invalidate()
+  }
+
+  getBounds(): [number, number, number, number] | null {
+    return this.mode?.getBounds?.() ?? null
+  }
+
+  getQueryCapabilities(): {
+    point: boolean
+    timeSeries: boolean
+    timeMean: boolean
+  } {
+    return (
+      this.mode?.getQueryCapabilities?.() ?? {
+        point: true,
+        timeSeries: true,
+        timeMean: true,
+      }
+    )
   }
 
   async computeTimeMean(options?: {

@@ -23,6 +23,13 @@ export type DatasetConfig = {
   proj4?: string
   /** Optional custom zarrita-compatible store (e.g., IcechunkStore) */
   store?: Promise<zarr.Readable>
+  /** Enable HealpixCellsMode for sparse regional HEALPix stores. */
+  healpixCells?: {
+    order: number
+    latName?: string
+    lonName?: string
+    group?: string
+  }
   /** Name of the time dimension in the selector. Defaults to 'time'. */
   timeDimension?: string
   /** How many array steps correspond to one calendar day. Used to compute time window sizes. */

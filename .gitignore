@@ -1,3 +1,4 @@
+local/
 node_modules/
 *.tsbuildinfo
 .DS_Store
@@ -5,3 +6,4 @@ demo/node_modules/
 demo/.next/
 demo/.env.local
 #dist/
+demo/public/healpix-test/

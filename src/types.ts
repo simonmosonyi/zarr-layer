@@ -3,6 +3,31 @@ import * as zarr from 'zarrita'
 /** Bounds tuple: [xMin, yMin, xMax, yMax] */
 export type Bounds = [number, number, number, number]
 
+/**
+ * Which queries a ZarrLayer supports for the current dataset.
+ * When a capability is false, do not call the corresponding query method.
+ */
+export type QueryCapabilities = {
+  point: boolean
+  timeSeries: boolean
+  timeMean: boolean
+}
+
+/**
+ * Options for the HealpixCellsMode (sparse regional HEALPix subset).
+ * Passed as `healpixCells` in ZarrLayerOptions.
+ */
+export type HealpixCellsOptions = {
+  /** HEALPix refinement level (nside = 2^order). Required. */
+  order: number
+  /** Name of the latitude coordinate array. Default: 'latitude'. */
+  latName?: string
+  /** Name of the longitude coordinate array. Default: 'longitude'. */
+  lonName?: string
+  /** Zarr group path prefix. */
+  group?: string
+}
+
 export interface RequestParameters extends Omit<RequestInit, 'headers'> {
   url: string
   headers?: { [key: string]: string }
@@ -146,6 +171,26 @@ export interface ZarrLayerOptions {
    * Default: `false`
    */
   renderPoles?: boolean
+  /**
+   * Vertex grid divisions per HEALPix block side. Higher values reduce mesh
+   * approximation error at the cost of more vertices. Default 16.
+   * Only applies to HEALPix datasets.
+   */
+  healpixGridN?: number
+  /**
+   * Render a sparse regional HEALPix subset whose cells are stored as explicit
+   * lat/lon coordinate arrays (e.g. DestinE ClimateDT Austria groups).
+   *
+   * When set, HealpixCellsMode is used instead of auto-detecting the mode from
+   * store metadata (which these stores lack). The HEALPix order is required
+   * because the stores contain no grid metadata.
+   *
+   * @example
+   * ```ts
+   * healpixCells: { order: 9, group: 'IFS-FESOM_sfc_story-nudging_hist' }
+   * ```
+   */
+  healpixCells?: HealpixCellsOptions
 }
 
 export type CRS =

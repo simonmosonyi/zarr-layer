@@ -71,7 +71,7 @@ interface HybridMeshOptions {
  * Normalize longitude to [-180, 180) range using true modulo wrapping.
  * Handles any input range (e.g., 540° → -180°, -540° → 180°).
  */
-function normalizeLon180(lon: number): number {
+export function normalizeLon180(lon: number): number {
   if (!isFinite(lon)) return lon
   // Shift to [0, 360) then back to [-180, 180)
   return ((((lon + 180) % 360) + 360) % 360) - 180
@@ -135,7 +135,7 @@ function createReprojector(config: ReprojectorConfig): RasterReprojector {
  * The companion identity wgs84Bounds ({0,0,1,1}) maps [-1,1] back to [0,1]
  * in the shader via vertex * 0.5 + 0.5.
  */
-function encodeAbsoluteWgs84(
+export function encodeAbsoluteWgs84(
   positions: ArrayLike<number>,
   minLon: number,
   crossesAntimeridian: boolean
@@ -212,7 +212,7 @@ function computeAntimeridianIntersection(
 /**
  * Result of processing triangles at the antimeridian.
  */
-interface SplitResult {
+export interface SplitResult {
   positions: Float64Array
   texCoords: Float64Array
   indices: Uint32Array
@@ -222,8 +222,9 @@ interface SplitResult {
  * Process triangles that span the antimeridian by splitting them.
  * Filters out triangles with non-finite coordinates.
  * When canCrossAntimeridian is false, skips crossing checks for better performance.
+ * Input longitudes may be in any range; normalization is applied internally.
  */
-function splitAntimeridianTriangles(
+export function splitAntimeridianTriangles(
   wgs84Positions: Float64Array,
   texCoords: Float64Array,
   triangles: ArrayLike<number>,

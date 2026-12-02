@@ -69,6 +69,13 @@ interface ZarrStoreOptions {
   customStore?: Readable | AsyncReadable
 }
 
+export interface HealpixMeta {
+  /** Available HEALPix orders (refinement levels), e.g. [3, 4, 5, 6, 7, 8, 9] */
+  orders: number[]
+  /** Zarr group paths for each order, e.g. ['order_3', ..., 'order_9'] */
+  levelPaths: string[]
+}
+
 interface StoreDescription {
   dimensions: string[]
   shape: number[]
@@ -79,7 +86,7 @@ interface StoreDescription {
   maxLevelIndex: number
   tileSize: number
   crs: CRS
-  multiscaleType: 'tiled' | 'untiled' | 'none'
+  multiscaleType: 'tiled' | 'untiled' | 'none' | 'healpix'
   untiledLevels: UntiledLevel[]
   dimIndices: DimIndicesProps
   xyLimits: XYLimits | null
@@ -88,6 +95,7 @@ interface StoreDescription {
   coordinates: Record<string, (string | number)[]>
   latIsAscending: boolean
   proj4: string | null
+  healpixMeta?: HealpixMeta
 }
 
 /**
@@ -155,7 +163,8 @@ export class ZarrStore {
   maxLevelIndex: number = 0
   tileSize: number = DEFAULT_TILE_SIZE
   crs: CRS = 'EPSG:4326'
-  multiscaleType: 'tiled' | 'untiled' | 'none' = 'none'
+  multiscaleType: 'tiled' | 'untiled' | 'none' | 'healpix' = 'none'
+  healpixMeta: HealpixMeta | null = null
   untiledLevels: UntiledLevel[] = []
   dimIndices: DimIndicesProps = {}
   xyLimits: XYLimits | null = null
@@ -362,6 +371,7 @@ export class ZarrStore {
       coordinates: this.coordinates,
       latIsAscending: this.latIsAscending,
       proj4: this.proj4,
+      healpixMeta: this.healpixMeta ?? undefined,
     }
   }
 
@@ -466,9 +476,9 @@ export class ZarrStore {
     return handle
   }
 
-  private isConsolidatedStore(store: ZarrStoreType | null): store is {
-    contents(): { path: `/${string}`; kind: 'array' | 'group' }[]
-  } {
+  private isConsolidatedStore(
+    store: ZarrStoreType | null
+  ): store is zarr.Listable<zarr.FetchStore> {
     return (
       store !== null &&
       typeof (store as { contents?: unknown }).contents === 'function'
@@ -488,7 +498,12 @@ export class ZarrStore {
     const group = await openFunc(this.root, { kind: 'group' })
     const rootAttrs = group.attrs as Record<string, unknown>
 
-    if (rootAttrs?.multiscales) {
+    // Check for HEALPix DGGS before generic multiscales handling.
+    // Detection: multiscales.layout entries with 'dggs' field, confirmed by opening
+    // the first level group and checking dggs.name === 'healpix'.
+    const healpixDetected = await this._detectHealpix(rootAttrs, openFunc)
+
+    if (!healpixDetected && rootAttrs?.multiscales) {
       const pyramid = this._getPyramidMetadata(
         rootAttrs.multiscales as Multiscale[] | UntiledMultiscaleMetadata
       )
@@ -500,10 +515,12 @@ export class ZarrStore {
       }
     }
 
-    // Open target array to get shape, chunks, dtype, fill_value, dimensions
+    // Open target array to get shape, chunks, dtype, fill_value, dimensions.
+    // levelPath '.' means variable lives at the root (single-level HEALPix store).
+    const firstLevel = this.levels.length > 0 ? this.levels[0] : null
     const basePath =
-      this.levels.length > 0
-        ? `${this.levels[0]}/${this.variable}`
+      firstLevel && firstLevel !== '.'
+        ? `${firstLevel}/${this.variable}`
         : this.variable
     const array = await this._getArray(basePath)
     const arrayAttrs = array.attrs as Record<string, unknown>
@@ -609,6 +626,14 @@ export class ZarrStore {
       this.xyLimits = { xMin: west, xMax: east, yMin: south, yMax: north }
     }
 
+    // HEALPix: always global extent, no lat/lon coordinate arrays to read
+    if (this.multiscaleType === 'healpix') {
+      if (!this.xyLimits) {
+        this.xyLimits = { xMin: -180, xMax: 180, yMin: -90, yMax: 90 }
+      }
+      return
+    }
+
     // Tiled pyramids: use standard global extent if no explicit bounds
     if (this.multiscaleType === 'tiled') {
       if (!this.xyLimits) {
@@ -648,7 +673,10 @@ export class ZarrStore {
         const store = this.store
         if (!this.isConsolidatedStore(store)) return null
 
-        const entries = store.contents()
+        const entries = store.contents() as {
+          path: `/${string}`
+          kind: 'array' | 'group'
+        }[]
         // Find all array entries whose path ends with the dimension name
         const matchingPaths = entries
           .filter(
@@ -828,6 +856,132 @@ export class ZarrStore {
         this.crs = 'EPSG:3857'
       }
     }
+  }
+
+  /**
+   * Detect HEALPix DGGS. Three patterns, tried in order:
+   *
+   * 1. Root attrs have `dggs.name === 'healpix'` — single-level store (timeseries.zarr pattern).
+   * 2. Root attrs have a CF CRS variable reference (`grid_mapping_name === 'healpix'` on a sibling
+   *    scalar array, e.g. a 'crs' array) — CF conventions for DGGS.
+   * 3. Root attrs have `multiscales.layout` entries with a `dggs` field, confirmed by opening the
+   *    first level group and checking `dggs.name === 'healpix'` (pyramid.zarr pattern).
+   *
+   * Returns true if confirmed, sets this.multiscaleType, this.healpixMeta, this.levels.
+   */
+  private async _detectHealpix(
+    rootAttrs: Record<string, unknown>,
+    openFunc: typeof import('zarrita').open
+  ): Promise<boolean> {
+    if (!this.root) return false
+
+    // Pattern 1: root attrs carry dggs.name directly (single-level, no multiscales)
+    const rootDggs = rootAttrs?.dggs as Record<string, unknown> | undefined
+    if (rootDggs?.name === 'healpix') {
+      const order = Number(rootDggs?.refinement_level ?? NaN)
+      if (!Number.isFinite(order) || order < 0) {
+        throw new Error(
+          `HealpixMode: root dggs.refinement_level is missing or invalid ` +
+            `(got ${String(rootDggs?.refinement_level)}).`
+        )
+      }
+      this._setHealpixSingle(order)
+      return true
+    }
+
+    // Pattern 2: CF CRS scalar variable with grid_mapping_name === 'healpix'.
+    // Reads healpix_nside (order = round(log2(nside))) and healpix_order (must be 'nest').
+    // Only feasible on consolidated stores where we can enumerate contents cheaply.
+    if (this.isConsolidatedStore(this.store)) {
+      const entries = this.store.contents()
+      for (const entry of entries) {
+        if (entry.kind !== 'array') continue
+        try {
+          const arr = await openFunc(this.root.resolve(entry.path.slice(1)), {
+            kind: 'array',
+          })
+          const attrs = arr.attrs as Record<string, unknown> | undefined
+          if (attrs?.grid_mapping_name !== 'healpix') continue
+
+          const healpixOrder = attrs?.healpix_order as string | undefined
+          if (healpixOrder === 'ring') {
+            throw new Error(
+              `HealpixMode: healpix_order="ring" detected in CRS variable '${entry.path}'. ` +
+                'Only NESTED indexing is supported. Re-encode the data with hp.reorder(arr, r2n=True).'
+            )
+          }
+
+          const nside = Number(attrs?.healpix_nside ?? NaN)
+          if (
+            !Number.isFinite(nside) ||
+            nside <= 0 ||
+            (nside & (nside - 1)) !== 0
+          ) {
+            throw new Error(
+              `HealpixMode: healpix_nside is missing or not a power of 2 in CRS variable '${entry.path}'.`
+            )
+          }
+          const order = Math.round(Math.log2(nside))
+          if (order < 0 || order > 13) {
+            throw new Error(
+              `HealpixMode: healpix_nside=${nside} gives order=${order} which is outside [0, 13].`
+            )
+          }
+          this._setHealpixSingle(order)
+          return true
+        } catch (e) {
+          if ((e as { message?: string }).message?.startsWith('HealpixMode:'))
+            throw e
+          // skip arrays that fail to open (not a healpix CRS variable)
+        }
+      }
+    }
+
+    // Pattern 3: multiscales.layout with dggs entries, confirmed by level group attrs
+    const ms = rootAttrs?.multiscales as
+      | { layout?: { asset: string; dggs?: unknown }[] }
+      | undefined
+    if (!ms || !('layout' in ms) || !ms.layout?.length) return false
+    const firstEntry = ms.layout[0]
+    if (!firstEntry?.dggs) return false
+
+    try {
+      const levelLoc = this.root.resolve(firstEntry.asset)
+      const levelGroup = await openFunc(levelLoc, { kind: 'group' })
+      const dggs = (levelGroup.attrs as Record<string, unknown>)?.dggs as
+        | Record<string, unknown>
+        | undefined
+      if (dggs?.name !== 'healpix') return false
+    } catch {
+      return false
+    }
+
+    this.multiscaleType = 'healpix'
+    this.crs = 'EPSG:4326'
+
+    const orders: number[] = []
+    const levelPaths: string[] = []
+    for (const entry of ms.layout) {
+      const entryDggs = entry.dggs as Record<string, unknown> | undefined
+      const order = Number(entryDggs?.refinement_level ?? NaN)
+      if (Number.isFinite(order) && order >= 0) {
+        orders.push(order)
+        levelPaths.push(entry.asset)
+      }
+    }
+
+    this.healpixMeta = { orders, levelPaths }
+    this.levels = levelPaths
+    this.maxLevelIndex = levelPaths.length - 1
+    return true
+  }
+
+  private _setHealpixSingle(order: number): void {
+    this.multiscaleType = 'healpix'
+    this.crs = 'EPSG:4326'
+    this.healpixMeta = { orders: [order], levelPaths: ['.'] }
+    this.levels = ['.']
+    this.maxLevelIndex = 0
   }
 
   /**
